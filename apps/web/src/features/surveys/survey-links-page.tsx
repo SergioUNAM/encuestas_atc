@@ -14,10 +14,19 @@ const customerSchema = z.object({
 });
 
 const linkSchema = z.object({
-  customer_id: z.string().min(1, "Selecciona un cliente"),
+  link_type: z.enum(["unique", "open"]),
+  customer_id: z.string().optional(),
   template_id: z.string().min(1, "Selecciona una plantilla"),
   interaction_reference: z.string().optional(),
   expires_at: z.string().optional(),
+}).superRefine((values, ctx) => {
+  if (values.link_type === "unique" && !values.customer_id) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["customer_id"],
+      message: "Selecciona un cliente",
+    });
+  }
 });
 
 type CustomerForm = z.infer<typeof customerSchema>;
@@ -62,6 +71,7 @@ export function SurveyLinksPage() {
         method: "POST",
         body: JSON.stringify({
           ...values,
+          customer_id: values.link_type === "unique" ? values.customer_id : null,
           interaction_reference: values.interaction_reference || null,
           expires_at: values.expires_at || null,
         }),
@@ -69,6 +79,7 @@ export function SurveyLinksPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["links"] });
       linkForm.reset({
+        link_type: "unique",
         customer_id: "",
         template_id: "",
         interaction_reference: "",
@@ -90,26 +101,28 @@ export function SurveyLinksPage() {
   const linkForm = useForm<LinkForm>({
     resolver: zodResolver(linkSchema),
     defaultValues: {
+      link_type: "unique",
       customer_id: "",
       template_id: "",
       interaction_reference: "",
       expires_at: "",
     },
   });
+  const linkType = linkForm.watch("link_type");
 
   return (
     <div className="page two-column">
       <section className="panel stack">
         <div className="section-heading">
-          <h2>Generar links</h2>
-          <p className="muted">Crea clientes minimos, asocialos a una plantilla y copia el link listo para compartir.</p>
+          <h2>Crear enlaces</h2>
+          <p className="muted">Crea clientes, elige una versión y comparte el enlace.</p>
         </div>
 
         <form className="stack" onSubmit={customerForm.handleSubmit(async (values) => createCustomer.mutateAsync(values))}>
-          <h3>Alta rapida de cliente</h3>
+          <h3>Nuevo cliente</h3>
           <label>
             Nombre completo
-            <input {...customerForm.register("full_name")} placeholder="Maria Perez" />
+            <input {...customerForm.register("full_name")} placeholder="María Pérez" />
           </label>
           <div className="inline-grid">
             <label>
@@ -117,7 +130,7 @@ export function SurveyLinksPage() {
               <input {...customerForm.register("email")} placeholder="cliente@correo.com" />
             </label>
             <label>
-              Telefono
+              Teléfono
               <input {...customerForm.register("phone")} placeholder="+52 555..." />
             </label>
           </div>
@@ -127,25 +140,39 @@ export function SurveyLinksPage() {
           </label>
           {createCustomer.error ? <p className="field-error">{createCustomer.error.message}</p> : null}
           <button type="submit" className="ghost-button" disabled={createCustomer.isPending}>
-            {createCustomer.isPending ? "Guardando..." : "Guardar cliente"}
+            {createCustomer.isPending ? "Guardando..." : "Crear cliente"}
           </button>
         </form>
 
         <form className="stack" onSubmit={linkForm.handleSubmit(async (values) => createLink.mutateAsync(values))}>
-          <h3>Nuevo link de encuesta</h3>
+          <h3>Nuevo enlace</h3>
           <label>
-            Cliente
-            <select {...linkForm.register("customer_id")}>
-              <option value="">Selecciona</option>
-              {customersQuery.data?.map((customer) => (
-                <option key={customer.id} value={customer.id}>
-                  {customer.full_name}
-                </option>
-              ))}
+            Tipo de enlace
+            <select {...linkForm.register("link_type")}>
+              <option value="unique">Un enlace por cliente</option>
+              <option value="open">Un enlace reutilizable</option>
             </select>
           </label>
+          <p className="muted">
+            {linkType === "open"
+              ? "Puedes compartir el mismo enlace varias veces. No requiere un cliente previo."
+              : "Cada enlace queda asociado a un cliente y se cierra al recibir una respuesta."}
+          </p>
+          {linkType === "unique" ? (
+            <label>
+              Cliente
+              <select {...linkForm.register("customer_id")}>
+                <option value="">Selecciona</option>
+                {customersQuery.data?.map((customer) => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.full_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label>
-            Plantilla
+            Versión
             <select {...linkForm.register("template_id")}>
               <option value="">Selecciona</option>
               {templatesQuery.data?.map((template) => (
@@ -156,24 +183,30 @@ export function SurveyLinksPage() {
             </select>
           </label>
           <label>
-            Referencia de interaccion
-            <input {...linkForm.register("interaction_reference")} placeholder="Llamada-78453" />
+            Referencia
+            <input
+              {...linkForm.register("interaction_reference")}
+              placeholder={linkType === "open" ? "CSAT-Q2-2026" : "Llamada-78453"}
+            />
           </label>
           <label>
-            Expira en
+            Fecha de cierre
             <input {...linkForm.register("expires_at")} type="datetime-local" />
           </label>
+          {linkForm.formState.errors.customer_id ? (
+            <p className="field-error">{linkForm.formState.errors.customer_id.message}</p>
+          ) : null}
           {createLink.error ? <p className="field-error">{createLink.error.message}</p> : null}
           <button type="submit" className="primary-button" disabled={createLink.isPending}>
-            {createLink.isPending ? "Generando..." : "Generar link"}
+            {createLink.isPending ? "Generando..." : "Generar enlace"}
           </button>
         </form>
       </section>
 
       <section className="panel">
         <div className="section-heading">
-          <h2>Links recientes</h2>
-          <p className="muted">Cada token queda asociado a cliente, plantilla y agente emisor.</p>
+          <h2>Enlaces recientes</h2>
+          <p className="muted">Consulta los enlaces creados y vuelve a copiarlos cuando lo necesites.</p>
         </div>
 
         <div className="stack">
@@ -181,9 +214,12 @@ export function SurveyLinksPage() {
             <article key={link.id} className="subpanel">
               <div className="template-header">
                 <div>
-                  <strong>{link.interaction_reference || "Sin referencia"}</strong>
+                  <strong>
+                    {link.interaction_reference || (link.link_type === "open" ? "Enlace reutilizable" : "Sin referencia")}
+                  </strong>
                   <p className="muted">
-                    {new Date(link.created_at).toLocaleString("es-MX")} · {link.status}
+                    {new Date(link.created_at).toLocaleString("es-MX")} · {link.link_type === "open" ? "Reutilizable" : "Único"} ·{" "}
+                    {link.status}
                   </p>
                 </div>
                 <button type="button" className="ghost-button" onClick={() => navigator.clipboard.writeText(link.url)}>
@@ -195,7 +231,7 @@ export function SurveyLinksPage() {
               </a>
             </article>
           ))}
-          {!linksQuery.data?.length ? <p>No hay links generados.</p> : null}
+          {!linksQuery.data?.length ? <p>Aún no hay enlaces creados.</p> : null}
         </div>
       </section>
     </div>

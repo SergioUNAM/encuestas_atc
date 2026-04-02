@@ -157,6 +157,62 @@ p {
   gap: 16px;
 }
 
+.survey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.survey-card {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  transition: 0.2s ease;
+}
+
+.survey-card.selected {
+  border-color: rgba(235, 94, 40, 0.45);
+  box-shadow: 0 18px 40px rgba(235, 94, 40, 0.14);
+}
+
+.question-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.answer-breakdown-row {
+  display: grid;
+  gap: 8px;
+}
+
+.answer-breakdown-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.answer-breakdown-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(20, 33, 41, 0.08);
+  overflow: hidden;
+}
+
+.answer-breakdown-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #ff8a5c);
+}
+
+.comment-chip {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+}
+
 .metric-card {
   min-height: 130px;
   display: grid;
@@ -312,6 +368,23 @@ td {
   color: var(--text-soft);
 }
 
+.template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.link-box {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--line);
+}
+
 .inline-link {
   color: var(--accent);
   word-break: break-all;
@@ -320,7 +393,8 @@ td {
 @media (max-width: 1100px) {
   .metric-grid,
   .two-column,
-  .login-screen {
+  .login-screen,
+  .question-analytics-grid {
     grid-template-columns: 1fr;
   }
 

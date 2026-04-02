@@ -3,9 +3,9 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../features/auth/auth-context";
 
 const links = [
-  { to: "/", label: "Dashboard" },
-  { to: "/templates", label: "Plantillas" },
-  { to: "/links", label: "Links" },
+  { to: "/", label: "Tableros" },
+  { to: "/templates", label: "Versiones" },
+  { to: "/links", label: "Enlaces" },
   { to: "/responses", label: "Respuestas" },
 ];
 
@@ -19,7 +19,7 @@ export function AppShell() {
           <p className="eyebrow">ATC</p>
           <h1>Encuestas</h1>
           <p className="muted">
-            Operacion enfocada en satisfaccion, productividad y lectura por agente.
+            Seguimiento de satisfacción y desempeño por encuesta.
           </p>
         </div>
 
@@ -42,7 +42,7 @@ export function AppShell() {
             <p className="muted">{user?.role}</p>
           </div>
           <button type="button" className="ghost-button" onClick={logout}>
-            Cerrar sesion
+            Cerrar sesión
           </button>
         </div>
       </aside>

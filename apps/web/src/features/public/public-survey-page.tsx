@@ -5,11 +5,21 @@ import { useForm } from "react-hook-form";
 import { apiFetch } from "../../api/client";
 import type { PublicSurvey } from "../../api/types";
 
-type DynamicAnswers = Record<string, string>;
+type SurveyFormValues = {
+  respondent_name: string;
+  respondent_email: string;
+  answers: Record<string, string>;
+};
 
 export function PublicSurveyPage() {
   const { token = "" } = useParams();
-  const { register, handleSubmit } = useForm<DynamicAnswers>();
+  const { register, handleSubmit } = useForm<SurveyFormValues>({
+    defaultValues: {
+      respondent_name: "",
+      respondent_email: "",
+      answers: {},
+    },
+  });
 
   const surveyQuery = useQuery({
     queryKey: ["public-survey", token],
@@ -17,12 +27,16 @@ export function PublicSurveyPage() {
   });
 
   const submitMutation = useMutation({
-    mutationFn: async (values: DynamicAnswers) =>
+    mutationFn: async (values: SurveyFormValues) =>
       apiFetch(`/public/surveys/${token}/responses`, {
         method: "POST",
         auth: false,
         body: JSON.stringify({
-          answers: Object.entries(values).map(([questionId, value]) => ({
+          respondent_name: values.respondent_name || null,
+          respondent_email: values.respondent_email || null,
+          answers: Object.entries(values.answers ?? {})
+            .filter(([, value]) => value !== "")
+            .map(([questionId, value]) => ({
             question_id: questionId,
             value: /^\d+(\.\d+)?$/.test(value) ? Number(value) : value,
           })),
@@ -34,13 +48,18 @@ export function PublicSurveyPage() {
     <div className="public-screen">
       <section className="panel public-panel">
         <p className="eyebrow">Encuesta ATC</p>
-        <h1>{surveyQuery.data?.template_name ?? "Cargando encuesta..."}</h1>
+        <h1>{surveyQuery.data?.template_name ?? "Cargando..."}</h1>
         <p className="muted">{surveyQuery.data?.template_description}</p>
+        <p className="muted">
+          {surveyQuery.data?.link_type === "open"
+            ? "Comparte tu experiencia con el servicio recibido."
+            : `Encuesta enviada a ${surveyQuery.data?.customer_name ?? "tu atención reciente"}.`}
+        </p>
 
         {submitMutation.isSuccess ? (
           <div className="success-box">
             <strong>Gracias por responder.</strong>
-            <p>Tu opinion ya fue registrada correctamente.</p>
+            <p>Tus respuestas ya quedaron registradas.</p>
           </div>
         ) : (
           <form
@@ -49,13 +68,25 @@ export function PublicSurveyPage() {
               await submitMutation.mutateAsync(values);
             })}
           >
+            {surveyQuery.data?.link_type === "open" ? (
+              <>
+                <label>
+                  Nombre
+                  <input {...register("respondent_name")} placeholder="Opcional" />
+                </label>
+                <label>
+                  Correo
+                  <input {...register("respondent_email")} type="email" placeholder="Opcional" />
+                </label>
+              </>
+            ) : null}
             {surveyQuery.data?.questions.map((question) => (
               <label key={question.id}>
                 {question.prompt}
                 {question.type === "text" ? (
-                  <textarea {...register(question.id)} rows={4} />
+                  <textarea {...register(`answers.${question.id}`)} rows={4} />
                 ) : question.type === "single_choice" ? (
-                  <select {...register(question.id)}>
+                  <select {...register(`answers.${question.id}`)}>
                     <option value="">Selecciona</option>
                     {question.options?.map((option) => (
                       <option key={option} value={option}>
@@ -65,7 +96,7 @@ export function PublicSurveyPage() {
                   </select>
                 ) : (
                   <input
-                    {...register(question.id)}
+                    {...register(`answers.${question.id}`)}
                     type="number"
                     min={question.min_value ?? 0}
                     max={question.max_value ?? 10}
@@ -78,7 +109,7 @@ export function PublicSurveyPage() {
 
             {submitMutation.error ? <p className="field-error">{submitMutation.error.message}</p> : null}
             <button type="submit" className="primary-button" disabled={submitMutation.isPending}>
-              {submitMutation.isPending ? "Enviando..." : "Enviar respuestas"}
+              {submitMutation.isPending ? "Enviando..." : "Enviar"}
             </button>
           </form>
         )}

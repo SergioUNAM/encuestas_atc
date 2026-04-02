@@ -24,11 +24,11 @@ export function SurveyResponsesPage() {
         <div className="section-heading">
           <div>
             <h2>Respuestas</h2>
-            <p className="muted">Filtra por referencia, plantilla o agente sin recargar la pantalla completa.</p>
+            <p className="muted">Busca por referencia, versión o agente.</p>
           </div>
           <label className="search-box">
             Buscar
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Llamada, agente, plantilla" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Referencia, agente o versión" />
           </label>
         </div>
 
@@ -40,7 +40,7 @@ export function SurveyResponsesPage() {
                 <th>Cliente</th>
                 <th>Agente</th>
                 <th>Supervisor</th>
-                <th>Plantilla</th>
+                <th>Versión</th>
                 <th>Referencia</th>
                 <th>CSAT</th>
                 <th>NPS</th>
@@ -50,7 +50,7 @@ export function SurveyResponsesPage() {
               {responsesQuery.data?.map((response) => (
                 <tr key={response.id}>
                   <td>{new Date(response.submitted_at).toLocaleString("es-MX")}</td>
-                  <td>{response.customer_name}</td>
+                  <td>{response.customer_name || "Link"}</td>
                   <td>{response.agent_name}</td>
                   <td>{response.supervisor_name ?? "-"}</td>
                   <td>{response.template_name}</td>
@@ -61,7 +61,7 @@ export function SurveyResponsesPage() {
               ))}
               {!responsesQuery.data?.length ? (
                 <tr>
-                  <td colSpan={8}>No hay respuestas para los filtros actuales.</td>
+                  <td colSpan={8}>No hay respuestas para los filtros seleccionados.</td>
                 </tr>
               ) : null}
             </tbody>

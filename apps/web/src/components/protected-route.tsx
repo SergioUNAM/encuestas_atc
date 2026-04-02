@@ -7,7 +7,7 @@ export function ProtectedRoute() {
   const location = useLocation();
 
   if (isLoading) {
-    return <div className="center-screen">Cargando sesion...</div>;
+    return <div className="center-screen">Cargando sesión...</div>;
   }
 
   if (!user) {

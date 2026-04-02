@@ -7,7 +7,7 @@ import { useAuth } from "./auth-context";
 
 const schema = z.object({
   email: z.string().email("Correo invalido"),
-  password: z.string().min(6, "Minimo 6 caracteres"),
+  password: z.string().min(6, "Mínimo 6 caracteres"),
 });
 
 type LoginForm = z.infer<typeof schema>;
@@ -36,7 +36,7 @@ export function LoginPage() {
       const nextPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? "/";
       navigate(nextPath, { replace: true });
     } catch (error) {
-      setError("root", { message: error instanceof Error ? error.message : "No fue posible iniciar sesion" });
+      setError("root", { message: error instanceof Error ? error.message : "No fue posible iniciar sesión" });
     }
   });
 
@@ -44,14 +44,14 @@ export function LoginPage() {
     <div className="login-screen">
       <section className="login-hero">
         <p className="eyebrow">ATC Ops</p>
-        <h1>Encuestas, productividad y lectura de servicio en un solo tablero.</h1>
+        <h1>Encuestas y seguimiento del servicio en un solo lugar.</h1>
         <p>
-          La primera version concentra plantillas, links unicos al cliente y medicion continua de CSAT y NPS por agente.
+          Consulta versiones, comparte encuestas y revisa resultados por agente y por encuesta.
         </p>
       </section>
 
       <section className="panel auth-panel">
-        <h2>Iniciar sesion</h2>
+        <h2>Iniciar sesión</h2>
         <form onSubmit={onSubmit} className="stack">
           <label>
             Correo
@@ -60,15 +60,15 @@ export function LoginPage() {
           </label>
 
           <label>
-            Password
-            <input {...register("password")} type="password" placeholder="Tu password" />
+            Contraseña
+            <input {...register("password")} type="password" placeholder="Tu contraseña" />
             {errors.password ? <span className="field-error">{errors.password.message}</span> : null}
           </label>
 
           {errors.root ? <p className="field-error">{errors.root.message}</p> : null}
 
           <button type="submit" className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? "Entrando..." : "Entrar al panel"}
+            {isSubmitting ? "Entrando..." : "Entrar"}
           </button>
         </form>
       </section>

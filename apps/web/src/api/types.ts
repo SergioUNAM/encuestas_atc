@@ -24,6 +24,7 @@ export type Customer = {
 };
 
 export type QuestionType = "scale" | "single_choice" | "text" | "nps";
+export type SurveyLinkType = "unique" | "open";
 
 export type SurveyQuestion = {
   id?: string;
@@ -40,25 +41,44 @@ export type SurveyQuestion = {
 
 export type SurveyTemplate = {
   id: string;
+  survey_id: string;
   name: string;
   description: string | null;
+  category: string | null;
   is_active: boolean;
   version: number;
+  status: "draft" | "published" | "archived";
   scoring_config: Record<string, unknown>;
+  published_at: string | null;
   created_at: string;
   updated_at: string;
   questions: SurveyQuestion[];
+};
+
+export type Survey = {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  category: string | null;
+  is_active: boolean;
+  latest_template_id: string | null;
+  latest_version: number | null;
+  versions_count: number;
+  created_at: string;
+  updated_at: string;
 };
 
 export type SurveyLink = {
   id: string;
   token: string;
   url: string;
+  link_type: SurveyLinkType;
   status: string;
   interaction_reference: string | null;
   expires_at: string | null;
   created_at: string;
-  customer_id: string;
+  customer_id: string | null;
   template_id: string;
   created_by_id: string;
 };
@@ -82,6 +102,21 @@ export type DashboardPayload = {
     average_csat: number;
     nps: number;
   }[];
+  questions: {
+    question_id: string;
+    prompt: string;
+    type: QuestionType;
+    responses_count: number;
+    average_score: number | null;
+    min_value: number | null;
+    max_value: number | null;
+    breakdown: {
+      label: string;
+      count: number;
+      percentage: number;
+    }[];
+    comments: string[];
+  }[];
 };
 
 export type SurveyResponse = {
@@ -97,7 +132,8 @@ export type SurveyResponse = {
 };
 
 export type PublicSurvey = {
-  customer_name: string;
+  customer_name: string | null;
+  link_type: SurveyLinkType;
   template_name: string;
   template_description: string | null;
   questions: {

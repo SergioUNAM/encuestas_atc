@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import { apiFetch } from "../../api/client";
-import type { SurveyTemplate } from "../../api/types";
+import type { SurveyLink, SurveyTemplate } from "../../api/types";
 import { useAuth } from "../auth/auth-context";
 
 const questionSchema = z.object({
@@ -41,6 +41,59 @@ const defaultQuestion = {
   max_value: 5,
 };
 
+const serviceQualityPreset: TemplateForm = {
+  name: "Encuesta de calidad del servicio",
+  description: "Mide la experiencia después de la atención con CSAT, NPS y comentarios accionables.",
+  is_active: true,
+  version: 1,
+  questions: [
+    {
+      prompt: "¿Como calificas la atencion recibida?",
+      helper_text: "1 es muy mala y 5 es excelente.",
+      type: "scale",
+      is_required: true,
+      is_active: true,
+      display_order: 1,
+      optionsText: "",
+      min_value: 1,
+      max_value: 5,
+    },
+    {
+      prompt: "¿Que tan probable es que recomiendes nuestro servicio?",
+      helper_text: "Usa una escala de 0 a 10.",
+      type: "nps",
+      is_required: true,
+      is_active: true,
+      display_order: 2,
+      optionsText: "",
+      min_value: 0,
+      max_value: 10,
+    },
+    {
+      prompt: "¿Tu solicitud quedo resuelta?",
+      helper_text: "Ayuda a distinguir satisfacción y resolución.",
+      type: "single_choice",
+      is_required: true,
+      is_active: true,
+      display_order: 3,
+      optionsText: "Si, Parcialmente, No",
+      min_value: null,
+      max_value: null,
+    },
+    {
+      prompt: "¿Que podriamos mejorar?",
+      helper_text: "Comentario opcional.",
+      type: "text",
+      is_required: false,
+      is_active: true,
+      display_order: 4,
+      optionsText: "",
+      min_value: null,
+      max_value: null,
+    },
+  ],
+};
+
 export function SurveyTemplatesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -48,6 +101,10 @@ export function SurveyTemplatesPage() {
   const templatesQuery = useQuery({
     queryKey: ["templates"],
     queryFn: () => apiFetch<SurveyTemplate[]>("/survey-templates"),
+  });
+  const linksQuery = useQuery({
+    queryKey: ["links"],
+    queryFn: () => apiFetch<SurveyLink[]>("/survey-links"),
   });
 
   const createTemplate = useMutation({
@@ -79,6 +136,19 @@ export function SurveyTemplatesPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["templates"] });
       reset();
+    },
+  });
+  const createOpenLink = useMutation({
+    mutationFn: (templateId: string) =>
+      apiFetch<SurveyLink>("/survey-links", {
+        method: "POST",
+        body: JSON.stringify({
+          template_id: templateId,
+          link_type: "open",
+        }),
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["links"] });
     },
   });
 
@@ -116,54 +186,116 @@ export function SurveyTemplatesPage() {
     <div className="page two-column">
       <section className="panel">
         <div className="section-heading">
-          <h2>Plantillas</h2>
-          <p className="muted">Configura encuestas reutilizables para los distintos flujos de ATC.</p>
+          <h2>Versiones</h2>
+          <p className="muted">Consulta y publica las versiones disponibles de cada encuesta.</p>
         </div>
 
         <div className="stack">
           {templatesQuery.data?.map((template) => (
             <article key={template.id} className="subpanel">
-              <div className="template-header">
-                <div>
-                  <strong>{template.name}</strong>
-                  <p className="muted">
-                    Version {template.version} · {template.is_active ? "Activa" : "Inactiva"}
-                  </p>
-                </div>
-                <span className="badge">{template.questions.length} preguntas</span>
-              </div>
-              <ul className="question-preview">
-                {template.questions.map((question) => (
-                  <li key={question.id}>
-                    {question.display_order}. {question.prompt}
-                  </li>
-                ))}
-              </ul>
+              {(() => {
+                const openLink = linksQuery.data?.find(
+                  (link) => link.template_id === template.id && link.link_type === "open",
+                );
+
+                return (
+                  <>
+                    <div className="template-header">
+                      <div>
+                        <strong>{template.name}</strong>
+                        <p className="muted">
+                          Versión {template.version} · {template.is_active ? "Activa" : "Inactiva"}
+                        </p>
+                      </div>
+                      <span className="badge">{template.questions.length} preguntas</span>
+                    </div>
+                    <ul className="question-preview">
+                      {template.questions.map((question) => (
+                        <li key={question.id}>
+                          {question.display_order}. {question.prompt}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="template-actions">
+                      <button
+                        type="button"
+                        className="ghost-button"
+                        disabled={!template.is_active || createOpenLink.isPending}
+                        onClick={() => createOpenLink.mutate(template.id)}
+                      >
+                        {createOpenLink.isPending ? "Generando..." : "Generar enlace"}
+                      </button>
+                      {openLink ? (
+                        <button
+                          type="button"
+                          className="primary-button"
+                          onClick={() => navigator.clipboard.writeText(openLink.url)}
+                        >
+                          Copiar enlace
+                        </button>
+                      ) : null}
+                    </div>
+                    {openLink ? (
+                      <div className="link-box">
+                        <p className="muted">Enlace disponible para esta versión</p>
+                        <a href={openLink.url} target="_blank" rel="noreferrer" className="inline-link">
+                          {openLink.url}
+                        </a>
+                      </div>
+                    ) : null}
+                  </>
+                );
+              })()}
+              {!template.is_active ? <p className="muted">Activa esta versión para publicar un enlace.</p> : null}
+              {createOpenLink.error ? <p className="field-error">{createOpenLink.error.message}</p> : null}
             </article>
           ))}
-          {!templatesQuery.data?.length ? <p>No hay plantillas registradas.</p> : null}
+          {!templatesQuery.data?.length ? <p>Aún no hay versiones registradas.</p> : null}
         </div>
       </section>
 
       <section className="panel">
         <div className="section-heading">
-          <h2>Nueva plantilla</h2>
-          <p className="muted">Disponible solo para administradores.</p>
+          <h2>Nueva versión</h2>
+          <p className="muted">Solo disponible para administradores.</p>
         </div>
 
         {!canManage ? (
-          <p>Tu rol actual solo puede consultar plantillas existentes.</p>
+          <p>Tu perfil solo puede consultar las versiones disponibles.</p>
         ) : (
           <form className="stack" onSubmit={onSubmit}>
+            <div className="inline-grid">
+              <button type="button" className="ghost-button" onClick={() => reset(serviceQualityPreset)}>
+                Usar versión sugerida
+              </button>
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={() =>
+                  reset({
+                    name: "",
+                    description: "",
+                    is_active: true,
+                    version: 1,
+                    questions: [defaultQuestion],
+                  })
+                }
+              >
+                Crear desde cero
+              </button>
+            </div>
+            <p className="muted">
+              La versión sugerida incluye una base de calidad del servicio lista para publicar.
+            </p>
             <label>
               Nombre
-              <input {...register("name")} placeholder="Encuesta post llamada" />
+              <input {...register("name")} placeholder="Encuesta después de la llamada" />
               {errors.name ? <span className="field-error">{errors.name.message}</span> : null}
             </label>
 
             <label>
-              Descripcion
-              <textarea {...register("description")} rows={3} placeholder="Objetivo de la encuesta" />
+              Descripción
+              <textarea {...register("description")} rows={3} placeholder="Qué quieres medir con esta encuesta" />
             </label>
 
             {fields.map((field, index) => {
@@ -181,12 +313,12 @@ export function SurveyTemplatesPage() {
                   </div>
 
                   <label>
-                    Texto
+                    Pregunta
                     <input {...register(`questions.${index}.prompt`)} />
                   </label>
 
                   <label>
-                    Ayuda
+                    Ayuda breve
                     <input {...register(`questions.${index}.helper_text`)} />
                   </label>
 
@@ -194,7 +326,7 @@ export function SurveyTemplatesPage() {
                     Tipo
                     <select {...register(`questions.${index}.type`)}>
                       <option value="scale">Escala</option>
-                      <option value="single_choice">Opcion unica</option>
+                      <option value="single_choice">Opción única</option>
                       <option value="text">Texto</option>
                       <option value="nps">NPS</option>
                     </select>
@@ -202,7 +334,7 @@ export function SurveyTemplatesPage() {
 
                   {currentType === "single_choice" ? (
                     <label>
-                      Opciones separadas por coma
+                      Opciones
                       <input {...register(`questions.${index}.optionsText`)} placeholder="Excelente, Buena, Regular" />
                     </label>
                   ) : null}
@@ -217,7 +349,7 @@ export function SurveyTemplatesPage() {
                         />
                       </label>
                       <label>
-                        Max
+                        Máx.
                         <input
                           {...register(`questions.${index}.max_value`, { valueAsNumber: true })}
                           type="number"
@@ -246,7 +378,7 @@ export function SurveyTemplatesPage() {
             {createTemplate.error ? <p className="field-error">{createTemplate.error.message}</p> : null}
 
             <button type="submit" className="primary-button" disabled={isSubmitting || createTemplate.isPending}>
-              {createTemplate.isPending ? "Guardando..." : "Guardar plantilla"}
+              {createTemplate.isPending ? "Guardando..." : "Guardar versión"}
             </button>
           </form>
         )}
