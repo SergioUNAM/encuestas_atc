@@ -17,4 +17,5 @@ apps/api/.ruff_cache/
 apps/web/coverage/
 apps/web/.eslintcache
 apps/web/node_modules/
+*.tsbuildinfo
 postgres-data/
