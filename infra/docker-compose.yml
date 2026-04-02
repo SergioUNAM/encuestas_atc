@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: atc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: atc_encuestas
+      POSTGRES_USER: atc_user
+      POSTGRES_PASSWORD: atc_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atc_user -d atc_encuestas"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    working_dir: /app
+    environment:
+      APP_ENV: docker
+      DATABASE_URL: postgresql+psycopg://atc_user:atc_password@postgres:5432/atc_encuestas
+      JWT_SECRET_KEY: change-me
+      FRONTEND_URL: http://localhost:5173
+      WATCHFILES_FORCE_POLLING: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../apps/api:/app
+    command: >
+      sh -c "alembic upgrade head &&
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app"
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_started
+    working_dir: /workspace/apps/web
+    environment:
+      VITE_API_URL: http://localhost:8000/api/v1
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "300"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ..:/workspace
+      - web-node-modules:/workspace/node_modules
+      - web-app-node-modules:/workspace/apps/web/node_modules
+    command: >
+      sh -c "npm install &&
+      npm run dev -- --host 0.0.0.0 --port 5173"
+
+volumes:
+  postgres-data:
+  web-node-modules:
+  web-app-node-modules:

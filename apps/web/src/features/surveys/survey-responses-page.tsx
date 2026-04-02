@@ -1,0 +1,73 @@
+import { useDeferredValue, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+import { apiFetch } from "../../api/client";
+import type { SurveyResponse } from "../../api/types";
+
+export function SurveyResponsesPage() {
+  const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
+
+  const responsesQuery = useQuery({
+    queryKey: ["responses", deferredSearch],
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (deferredSearch) params.set("search", deferredSearch);
+      const suffix = params.toString() ? `?${params.toString()}` : "";
+      return apiFetch<SurveyResponse[]>(`/responses${suffix}`);
+    },
+  });
+
+  return (
+    <div className="page">
+      <section className="panel">
+        <div className="section-heading">
+          <div>
+            <h2>Respuestas</h2>
+            <p className="muted">Filtra por referencia, plantilla o agente sin recargar la pantalla completa.</p>
+          </div>
+          <label className="search-box">
+            Buscar
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Llamada, agente, plantilla" />
+          </label>
+        </div>
+
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Agente</th>
+                <th>Supervisor</th>
+                <th>Plantilla</th>
+                <th>Referencia</th>
+                <th>CSAT</th>
+                <th>NPS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {responsesQuery.data?.map((response) => (
+                <tr key={response.id}>
+                  <td>{new Date(response.submitted_at).toLocaleString("es-MX")}</td>
+                  <td>{response.customer_name}</td>
+                  <td>{response.agent_name}</td>
+                  <td>{response.supervisor_name ?? "-"}</td>
+                  <td>{response.template_name}</td>
+                  <td>{response.interaction_reference ?? "-"}</td>
+                  <td>{response.csat_score ?? "-"}</td>
+                  <td>{response.nps_score ?? "-"}</td>
+                </tr>
+              ))}
+              {!responsesQuery.data?.length ? (
+                <tr>
+                  <td colSpan={8}>No hay respuestas para los filtros actuales.</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
