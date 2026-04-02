@@ -7,14 +7,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.db.session import get_db
-from app.models.survey import QuestionType, SurveyAnswer, SurveyLink, SurveyLinkStatus, SurveyResponse, SurveyTemplate
+from app.models.survey import QuestionType, SurveyAnswer, SurveyLink, SurveyLinkStatus, SurveyLinkType, SurveyResponse, SurveyTemplate
 from app.schemas.survey import PublicSurveyRead, PublicSurveySubmit
 
 router = APIRouter(prefix="/public/surveys", tags=["public-surveys"])
 
 
 def _validate_link(link: SurveyLink) -> None:
-    if link.status == SurveyLinkStatus.RESPONDED:
+    if link.link_type == SurveyLinkType.UNIQUE and link.status == SurveyLinkStatus.RESPONDED:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="La encuesta ya fue respondida")
     if link.expires_at and link.expires_at < datetime.now(UTC):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="La encuesta expiro")
@@ -46,7 +46,8 @@ def get_public_survey(token: str, db: Session = Depends(get_db)) -> PublicSurvey
         if question.is_active
     ]
     return PublicSurveyRead(
-        customer_name=link.customer.full_name,
+        customer_name=link.customer.full_name if link.customer else None,
+        link_type=link.link_type,
         template_name=link.template.name,
         template_description=link.template.description,
         questions=questions,
@@ -90,7 +91,12 @@ def submit_public_survey(token: str, payload: PublicSurveySubmit, db: Session = 
         survey_link_id=link.id,
         template_id=link.template_id,
         customer_id=link.customer_id,
-        response_metadata={"source": "public_link"},
+        response_metadata={
+            "source": "public_link",
+            "link_type": link.link_type,
+            "respondent_name": payload.respondent_name,
+            "respondent_email": payload.respondent_email,
+        },
     )
     db.add(response)
     db.flush()
@@ -119,7 +125,8 @@ def submit_public_survey(token: str, payload: PublicSurveySubmit, db: Session = 
 
     response.csat_score = round((sum(1 for value in scale_answers if value >= 4) / len(scale_answers)) * 100, 2) if scale_answers else None
     response.nps_score = round(sum(nps_answers) / len(nps_answers), 2) if nps_answers else None
-    link.status = SurveyLinkStatus.RESPONDED
+    if link.link_type == SurveyLinkType.UNIQUE:
+        link.status = SurveyLinkStatus.RESPONDED
 
     db.commit()
     return {"status": "ok", "response_id": response.id}

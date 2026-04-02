@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
-from app.api.routes import auth, customers, dashboard, public_surveys, responses, survey_links, survey_templates
+from app.api.routes import auth, customers, dashboard, public_surveys, responses, survey_links, survey_templates, surveys
 from app.core.config import settings
 from app.core.security import get_password_hash
 from app.db.base import Base
@@ -76,7 +76,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_url, "http://localhost:5173"],
+    allow_origins=[settings.frontend_url, "http://localhost:5140"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -85,6 +85,7 @@ app.add_middleware(
 api_prefix = "/api/v1"
 app.include_router(auth.router, prefix=api_prefix)
 app.include_router(customers.router, prefix=api_prefix)
+app.include_router(surveys.router, prefix=api_prefix)
 app.include_router(survey_templates.router, prefix=api_prefix)
 app.include_router(survey_links.router, prefix=api_prefix)
 app.include_router(responses.router, prefix=api_prefix)

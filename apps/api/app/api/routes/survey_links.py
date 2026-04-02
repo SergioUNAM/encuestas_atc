@@ -10,7 +10,7 @@ from app.api.deps import get_current_user
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.customer import Customer
-from app.models.survey import SurveyLink, SurveyTemplate
+from app.models.survey import SurveyLink, SurveyLinkType, SurveyTemplate
 from app.models.user import User
 from app.schemas.survey import SurveyLinkCreate, SurveyLinkRead
 
@@ -22,6 +22,7 @@ def _link_read(link: SurveyLink) -> SurveyLinkRead:
         id=link.id,
         token=link.token,
         url=f"{settings.frontend_url}/public/surveys/{link.token}",
+        link_type=link.link_type,
         status=link.status,
         interaction_reference=link.interaction_reference,
         expires_at=link.expires_at,
@@ -55,17 +56,22 @@ def create_link(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> SurveyLinkRead:
-    if not db.get(Customer, payload.customer_id):
+    if payload.customer_id and not db.get(Customer, payload.customer_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cliente no encontrado")
     template = db.get(SurveyTemplate, payload.template_id)
     if not template or not template.is_active:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plantilla no disponible")
+    if payload.link_type == SurveyLinkType.OPEN:
+        customer_id = None
+    else:
+        customer_id = payload.customer_id
 
     link = SurveyLink(
         token=secrets.token_urlsafe(24),
-        customer_id=payload.customer_id,
+        customer_id=customer_id,
         template_id=payload.template_id,
         created_by_id=current_user.id,
+        link_type=payload.link_type,
         interaction_reference=payload.interaction_reference,
         expires_at=payload.expires_at,
     )

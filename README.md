@@ -17,7 +17,7 @@ Monorepo para una webapp de encuestas ATC con `FastAPI`, `React + TypeScript` y 
    - `docker compose -f infra/docker-compose.yml up --build -d`
    - Postgres queda expuesto en `localhost:5433`
    - API queda en `http://localhost:8000`
-   - Frontend queda en `http://localhost:5173`
+   - Frontend queda en `http://localhost:5140`
 3. Backend:
    - `python -m venv .venv`
    - `.\\.venv\\Scripts\\Activate.ps1`
@@ -41,3 +41,9 @@ Si no existen roles o usuarios, el backend crea:
 - `admin@atc.example.com / Admin123!`
 - `supervisor@atc.example.com / Supervisor123!`
 - `agente@atc.example.com / Agente123!`
+
+## Seed demo para analytics
+
+- Carga una encuesta demo de calidad del servicio con links y respuestas simuladas:
+  - `docker compose -f infra/docker-compose.yml exec -T api python /app/scripts/seed_demo_survey_data.py`
+- El script regenera solo su propio dataset demo y deja un link reutilizable listo para probar.

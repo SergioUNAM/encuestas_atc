@@ -53,7 +53,11 @@ def list_responses(
             submitted_at=row.submitted_at,
             csat_score=row.csat_score,
             nps_score=row.nps_score,
-            customer_name=row.customer.full_name,
+            customer_name=(
+                row.customer.full_name
+                if row.customer
+                else row.response_metadata.get("respondent_name") or "Link abierto"
+            ),
             agent_name=row.survey_link.created_by.full_name,
             supervisor_name=row.survey_link.created_by.supervisor.full_name if row.survey_link.created_by.supervisor else None,
             template_name=row.survey_link.template.name if row.survey_link.template else "",

@@ -34,5 +34,6 @@ class User(Base):
     role = relationship("Role", back_populates="users", foreign_keys=[role_id])
     supervisor = relationship("User", remote_side=[id], back_populates="team_members", foreign_keys=[supervisor_id])
     team_members = relationship("User", back_populates="supervisor")
+    surveys = relationship("Survey", back_populates="created_by")
     survey_templates = relationship("SurveyTemplate", back_populates="created_by")
     survey_links = relationship("SurveyLink", back_populates="created_by")
