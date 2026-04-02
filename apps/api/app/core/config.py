@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "change-me"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 720
-    frontend_url: str = "http://localhost:5173"
+    frontend_url: str = "http://localhost:5140"
     admin_email: str = "admin@atc.example.com"
     admin_password: str = "Admin123!"
     default_supervisor_email: str = "supervisor@atc.example.com"
