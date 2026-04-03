@@ -7,6 +7,7 @@ describe("buildPublicSurveySubmissionPayload", () => {
     const payload = buildPublicSurveySubmissionPayload({
       respondent_name: "",
       respondent_email: "respondente@example.com",
+      respondent_phone: "5512345678",
       answers: {
         q1: "5",
         q2: "Excelente servicio",
@@ -17,6 +18,7 @@ describe("buildPublicSurveySubmissionPayload", () => {
     expect(payload).toEqual({
       respondent_name: null,
       respondent_email: "respondente@example.com",
+      respondent_phone: "5512345678",
       answers: [
         { question_id: "q1", value: 5 },
         { question_id: "q2", value: "Excelente servicio" },

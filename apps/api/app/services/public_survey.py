@@ -94,11 +94,13 @@ def submit_response(db: Session, token: str, payload: PublicSurveySubmit) -> dic
         survey_link_id=link.id,
         template_id=link.template_id,
         customer_id=link.customer_id,
+        respondent_phone=payload.respondent_phone,
         response_metadata={
             "source": "public_link",
             "link_type": link.link_type,
             "respondent_name": payload.respondent_name,
             "respondent_email": payload.respondent_email,
+            "respondent_phone": payload.respondent_phone,
         },
     )
     db.add(response)

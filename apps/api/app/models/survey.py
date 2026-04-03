@@ -105,6 +105,7 @@ class SurveyResponse(Base):
     survey_link_id: Mapped[str] = mapped_column(ForeignKey("survey_links.id"), index=True)
     template_id: Mapped[str] = mapped_column(ForeignKey("survey_templates.id"), index=True)
     customer_id: Mapped[str | None] = mapped_column(ForeignKey("customers.id"), index=True, nullable=True)
+    respondent_phone: Mapped[str | None] = mapped_column(String(40), index=True, nullable=True)
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     csat_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     nps_score: Mapped[float | None] = mapped_column(Float, nullable=True)

@@ -304,11 +304,13 @@ def _create_response(
     comment: str | None,
     respondent_name: str,
     respondent_email: str,
+    respondent_phone: str,
 ) -> SurveyResponse:
     response = SurveyResponse(
         survey_link_id=link.id,
         template_id=template.id,
         customer_id=None,
+        respondent_phone=respondent_phone,
         submitted_at=submitted_at,
         csat_score=100.0 if csat >= 4 else 0.0,
         nps_score=float(nps),
@@ -317,6 +319,7 @@ def _create_response(
             "link_type": link.link_type,
             "respondent_name": respondent_name,
             "respondent_email": respondent_email,
+            "respondent_phone": respondent_phone,
         },
     )
     db.add(response)
@@ -392,6 +395,7 @@ def seed_demo_data(seed: int, links_per_creator: int, responses_per_link: int) -
                             f"respondente.demo.{creator_index}.{link_index + 1:02d}.{response_index + 1:02d}"
                             "@example.com"
                         ),
+                        respondent_phone=f"55{creator_index:02d}{link_index + 1:02d}{response_index + 1:06d}",
                     )
                     responses_count += 1
 

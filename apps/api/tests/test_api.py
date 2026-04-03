@@ -168,6 +168,7 @@ def test_open_link_allows_multiple_responses_without_customer(client: TestClient
         json={
             "respondent_name": "Ana Cliente",
             "respondent_email": "ana@example.com",
+            "respondent_phone": "5512345678",
             "answers": [
                 {"question_id": survey.json()["questions"][0]["id"], "value": 5},
                 {"question_id": survey.json()["questions"][1]["id"], "value": 10},
@@ -201,6 +202,10 @@ def test_open_link_allows_multiple_responses_without_customer(client: TestClient
     assert len(responses.json()) == 2
     assert responses.json()[0]["respondent_name"] in {"Ana Cliente", "Luis Cliente"}
     assert responses.json()[0]["link_type"] == "open"
+    phone_search = client.get("/api/v1/responses?search=5512345678", headers=admin_headers)
+    assert phone_search.status_code == 200
+    assert len(phone_search.json()) == 1
+    assert phone_search.json()[0]["respondent_phone"] == "5512345678"
 
 
 def test_dashboard_can_filter_by_template(client: TestClient):

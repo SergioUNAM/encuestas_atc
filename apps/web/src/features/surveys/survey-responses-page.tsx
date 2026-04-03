@@ -25,7 +25,7 @@ export function SurveyResponsesPage() {
           <div>
             <h2>Respuestas</h2>
             <p className="muted">
-              Busca por referencia, encuesta o respondente.
+              Busca por referencia, encuesta, respondente o telefono.
             </p>
           </div>
           <label className="search-box">
@@ -33,7 +33,7 @@ export function SurveyResponsesPage() {
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Referencia, encuesta o respondente"
+              placeholder="Referencia, encuesta, respondente o telefono"
             />
           </label>
         </div>
@@ -44,6 +44,7 @@ export function SurveyResponsesPage() {
               <tr>
                 <th>Fecha</th>
                 <th>Respondente</th>
+                <th>Telefono</th>
                 <th>Tipo</th>
                 <th>Encuesta</th>
                 <th>Referencia</th>
@@ -58,6 +59,7 @@ export function SurveyResponsesPage() {
                     {new Date(response.submitted_at).toLocaleString("es-MX")}
                   </td>
                   <td>{response.respondent_name}</td>
+                  <td>{response.respondent_phone ?? "-"}</td>
                   <td>
                     {response.link_type === "open" ? "Reutilizable" : "Unico"}
                   </td>
@@ -69,7 +71,7 @@ export function SurveyResponsesPage() {
               ))}
               {!responsesQuery.data?.length ? (
                 <tr>
-                  <td colSpan={7}>
+                  <td colSpan={8}>
                     No hay respuestas para los filtros seleccionados.
                   </td>
                 </tr>

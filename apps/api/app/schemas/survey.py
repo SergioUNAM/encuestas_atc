@@ -156,6 +156,7 @@ class PublicSurveyRead(BaseModel):
 class PublicSurveySubmit(BaseModel):
     respondent_name: str | None = None
     respondent_email: EmailStr | None = None
+    respondent_phone: str | None = None
     answers: list[AnswerInput]
 
 
@@ -165,6 +166,7 @@ class SurveyResponseRead(BaseModel):
     csat_score: float | None
     nps_score: float | None
     respondent_name: str
+    respondent_phone: str | None = None
     link_type: SurveyLinkType
     template_name: str
     interaction_reference: str | None

@@ -30,6 +30,7 @@ def list_responses(
                 SurveyLink.interaction_reference.ilike(f"%{search}%"),
                 SurveyTemplate.name.ilike(f"%{search}%"),
                 Customer.full_name.ilike(f"%{search}%"),
+                SurveyResponse.respondent_phone.ilike(f"%{search}%"),
                 SurveyResponse.response_metadata["respondent_name"].as_string().ilike(f"%{search}%"),
             )
         )
@@ -46,6 +47,7 @@ def list_responses(
                 if row.customer
                 else row.response_metadata.get("respondent_name") or "Respuesta publica"
             ),
+            respondent_phone=row.respondent_phone,
             link_type=row.survey_link.link_type,
             template_name=row.survey_link.template.name if row.survey_link.template else "",
             interaction_reference=row.survey_link.interaction_reference,

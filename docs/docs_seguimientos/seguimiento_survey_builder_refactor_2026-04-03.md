@@ -93,7 +93,9 @@
 - 2026-04-03 - Dominio survey builder - Terminado - Commit `feat(surveys): create public links during survey setup` para crear encuesta y publicar link en un solo flujo.
 - 2026-04-03 - UX de publicacion - Terminado - Commit `9d5cfe1` con copy y filtros alineados al lenguaje de encuesta + publicacion.
 - 2026-04-03 - Seeds, tests y documentacion - Terminado - Commit `928d623` para alinear contratos, seeds y superficie activa al survey builder de etapa 1.
+- 2026-04-03 - Capture de telefono - Terminado - Se agrego `respondent_phone` como dato estructurado en respuestas publicas, sin FK todavia, con backend y frontend validados.
 
 ## Riesgos residuales
 - Persisten nombres internos como `template` y `version` en contratos y modelos; por ahora son aceptables si no contaminan la UX principal.
 - Sigue existiendo el modelo `Customer` como extension de futuro CRM; no participa en el flujo principal, pero todavia forma parte del dominio interno.
+- El telefono se guarda hoy como dato libre de respondente. Cuando llegue CRM convendra normalizar formato y mover la relacion a una entidad de telefonos por cliente.

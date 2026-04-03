@@ -123,6 +123,7 @@ export type SurveyResponse = {
   csat_score: number | null;
   nps_score: number | null;
   respondent_name: string;
+  respondent_phone: string | null;
   link_type: SurveyLinkType;
   template_name: string;
   interaction_reference: string | null;

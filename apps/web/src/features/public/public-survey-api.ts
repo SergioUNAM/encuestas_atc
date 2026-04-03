@@ -4,12 +4,14 @@ import type { PublicSurvey } from "../../api/types";
 export type PublicSurveyFormValues = {
   respondent_name: string;
   respondent_email: string;
+  respondent_phone: string;
   answers: Record<string, string>;
 };
 
 export type PublicSurveySubmissionPayload = {
   respondent_name: string | null;
   respondent_email: string | null;
+  respondent_phone: string | null;
   answers: Array<{
     question_id: string;
     value: string | number;
@@ -24,6 +26,7 @@ export function buildPublicSurveySubmissionPayload(
   return {
     respondent_name: values.respondent_name || null,
     respondent_email: values.respondent_email || null,
+    respondent_phone: values.respondent_phone || null,
     answers: Object.entries(values.answers ?? {})
       .filter(([, value]) => value !== "")
       .map(([questionId, value]) => ({

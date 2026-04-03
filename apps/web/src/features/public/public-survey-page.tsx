@@ -10,6 +10,7 @@ export function PublicSurveyPage() {
     defaultValues: {
       respondent_name: "",
       respondent_email: "",
+      respondent_phone: "",
       answers: {},
     },
   });
@@ -52,6 +53,14 @@ export function PublicSurveyPage() {
                   <input
                     {...register("respondent_email")}
                     type="email"
+                    placeholder="Opcional"
+                  />
+                </label>
+                <label>
+                  Telefono
+                  <input
+                    {...register("respondent_phone")}
+                    type="tel"
                     placeholder="Opcional"
                   />
                 </label>
