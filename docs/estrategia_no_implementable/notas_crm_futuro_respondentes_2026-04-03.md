@@ -104,6 +104,35 @@ Senales sugeridas:
 - separar el dataset oficial usado en analitica ejecutiva
 - poder explicar por que una respuesta quedo fuera de KPI
 
+## Posible evolucion a CRM ligero
+
+Si el producto evoluciona, una ruta razonable no es saltar directo a un CRM completo, sino a un CRM ligero apoyado en la informacion ya capturada.
+
+### Alcance sugerido para CRM ligero
+
+- libreta de contactos
+- historial de respuestas por contacto
+- telefono y email normalizados
+- notas internas
+- etiquetas o segmentos simples
+- trazabilidad por referencia o campana
+
+### Beneficio esperado
+
+- hacer util la data recolectada mas alla de una sola encuesta
+- aumentar recurrencia del producto
+- mejorar seguimiento comercial o de servicio
+
+### Limite recomendado
+
+No convertir esta fase en:
+
+- pipeline comercial completo
+- automatizacion profunda
+- CRM generalista
+
+La identidad del producto debe seguir siendo ligera y enfocada.
+
 ## Pendientes cuando inicie CRM
 
 1. Definir politica de normalizacion de telefono
@@ -113,3 +142,4 @@ Senales sugeridas:
 5. Introducir `quality_flag`
 6. Definir reglas de deduplicacion por telefono, referencia y ventana temporal
 7. Ajustar dashboard para diferenciar metricas oficiales vs exploratorias
+8. Definir alcance exacto de CRM ligero vs CRM completo
