@@ -12,7 +12,7 @@ app = FastAPI(title=settings.app_name)
 register_exception_handlers(app)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_url, "http://localhost:5140"],
+    allow_origins=settings.cors_allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
