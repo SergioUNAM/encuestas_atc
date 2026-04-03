@@ -16,6 +16,14 @@ from app.schemas.survey import PublicSurveyRead, PublicSurveySubmit
 from app.services.errors import BadRequestError, NotFoundError, ValidationError
 
 
+def _to_utc(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
+
+
 def _load_link(db: Session, token: str) -> SurveyLink:
     link = db.scalar(
         select(SurveyLink)
@@ -33,7 +41,8 @@ def _load_link(db: Session, token: str) -> SurveyLink:
 def _validate_link(link: SurveyLink) -> None:
     if link.link_type == SurveyLinkType.UNIQUE and link.status == SurveyLinkStatus.RESPONDED:
         raise BadRequestError("La encuesta ya fue respondida")
-    if link.expires_at and link.expires_at < datetime.now(UTC):
+    expires_at = _to_utc(link.expires_at)
+    if expires_at and expires_at < datetime.now(UTC):
         raise BadRequestError("La encuesta expiro")
 
 

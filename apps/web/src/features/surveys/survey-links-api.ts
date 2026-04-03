@@ -15,6 +15,11 @@ export function getSurveyLinks(): Promise<SurveyLink[]> {
   return apiFetch<SurveyLink[]>("/survey-links");
 }
 
+function toUtcIsoDatetime(value: string | null | undefined): string | null {
+  if (!value) return null;
+  return new Date(value).toISOString();
+}
+
 export function createSurveyLink(
   payload: CreateSurveyLinkPayload,
 ): Promise<SurveyLink> {
@@ -24,7 +29,7 @@ export function createSurveyLink(
       ...payload,
       link_type: "open",
       interaction_reference: payload.interaction_reference || null,
-      expires_at: payload.expires_at || null,
+      expires_at: toUtcIsoDatetime(payload.expires_at),
     }),
   });
 }

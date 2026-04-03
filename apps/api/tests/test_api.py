@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 from fastapi.testclient import TestClient
 
 
@@ -100,6 +102,27 @@ def test_public_survey_returns_not_found_for_unknown_token(client: TestClient):
     response = client.get("/api/v1/public/surveys/token-inexistente")
     assert response.status_code == 404
     assert response.json()["detail"] == "Encuesta no encontrada"
+
+
+def test_public_survey_rejects_expired_link(client: TestClient):
+    admin_headers = auth_headers(client)
+    template = create_template(client, admin_headers)
+    expired_at = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
+
+    link = client.post(
+        "/api/v1/survey-links",
+        headers=admin_headers,
+        json={
+            "template_id": template["id"],
+            "interaction_reference": "EXP-1",
+            "expires_at": expired_at,
+        },
+    )
+    assert link.status_code == 201
+
+    public_get = client.get(f"/api/v1/public/surveys/{link.json()['token']}")
+    assert public_get.status_code == 400
+    assert public_get.json()["detail"] == "La encuesta expiro"
 
 
 def test_public_survey_submission_and_metrics(client: TestClient):
