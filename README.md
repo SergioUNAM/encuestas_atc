@@ -1,12 +1,22 @@
-# ATC Encuestas
+# Survey Builder
 
 Monorepo para un survey builder con `FastAPI`, `React + TypeScript` y `PostgreSQL`.
 
+La etapa actual del producto esta enfocada en:
+
+- crear encuestas
+- publicar links publicos reutilizables
+- capturar respuestas
+- revisar analitica de resultados
+
+Las integraciones tipo CRM quedan fuera del alcance actual. El codigo puede conservar puntos de extension para futuro, pero el flujo activo no depende de clientes, agentes ni supervisores.
+
 ## Estructura
 
-- `apps/api`: backend FastAPI, SQLAlchemy, Alembic y pruebas.
-- `apps/web`: frontend Vite + React.
-- `infra`: Docker Compose y configuración local.
+- `apps/api`: backend FastAPI, SQLAlchemy, Alembic y pruebas
+- `apps/web`: frontend Vite + React
+- `infra`: Docker Compose y configuracion local
+- `ARCHITECTURE.md`: reglas de arquitectura y limites de capa
 
 ## Desarrollo local
 
@@ -15,9 +25,6 @@ Monorepo para un survey builder con `FastAPI`, `React + TypeScript` y `PostgreSQ
    - `Copy-Item apps/web/.env.example apps/web/.env`
 2. Levantar stack dev completo con hot reload:
    - `docker compose -f infra/docker-compose.yml up --build -d`
-   - Postgres queda expuesto en `localhost:5433`
-   - API queda en `http://localhost:8000`
-   - Frontend queda en `http://localhost:5140`
 3. Backend:
    - `python -m venv .venv`
    - `.\\.venv\\Scripts\\Activate.ps1`
@@ -29,24 +36,39 @@ Monorepo para un survey builder con `FastAPI`, `React + TypeScript` y `PostgreSQ
    - `npm.cmd install`
    - `npm.cmd run dev --workspace web`
 
-## Docker dev
+Servicios por defecto:
 
-- `api` usa `uvicorn --reload` con bind mount de `apps/api`
-- `web` usa `vite` con bind mount del repo y polling activado para Docker Desktop/Windows
-- Los cambios de código se reflejan sin reconstruir imágenes
+- API: `http://localhost:8000`
+- Frontend: `http://localhost:5140`
+- Postgres: `localhost:5433`
 
-## Seed inicial
+## Usuario inicial
 
-Crear el usuario base de administración de forma explícita:
+Crear el usuario base de administracion:
 
 - `python apps/api/scripts/seed_default_users.py`
 
-Se genera, si no existe:
+Si no existe, se genera:
 
-- `admin@atc.example.com / Admin123!`
+- `admin@surveybuilder.example.com / Admin123!`
 
 ## Seed demo para analytics
 
-- Carga una encuesta demo de calidad del servicio con links y respuestas simuladas:
-  - `docker compose -f infra/docker-compose.yml exec -T api python /app/scripts/seed_demo_survey_data.py`
-- El script regenera solo su propio dataset demo y deja un link reutilizable listo para probar.
+Carga una encuesta demo con links publicos y respuestas simuladas:
+
+- `docker compose -f infra/docker-compose.yml exec -T api python /app/scripts/seed_demo_survey_data.py`
+
+Opciones utiles:
+
+- `--links-per-creator`
+- `--responses-per-link`
+- `--seed`
+
+El script regenera solo su dataset demo y deja un link publico listo para pruebas manuales.
+
+## Validacion
+
+- Backend: `pytest apps/api/tests`
+- Frontend lint: `npm.cmd --prefix apps/web run lint`
+- Frontend test: `npm.cmd --prefix apps/web run test`
+- Frontend build: `npm.cmd --prefix apps/web run build`

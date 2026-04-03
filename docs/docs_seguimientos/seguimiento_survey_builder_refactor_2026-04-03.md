@@ -21,7 +21,7 @@
 | Frontend refactor tecnico pendiente | `apps/web/src/features/`, `apps/web/src/api/`, `apps/web/package.json` | Separacion page/hook/api, UX publica y hooks de datos | React, react-query, react-hook-form | Medio | Auditado |
 | Dominio survey builder | `apps/api/app/models/`, `apps/api/app/schemas/`, `apps/api/app/services/`, `apps/web/src/api/types.ts`, `apps/web/src/features/` | Reducir el producto a encuestas, links publicos, respuestas y analitica | ORM, contratos API, UI | Alto | Terminado |
 | UX de publicacion | `apps/web/src/features/dashboard/`, `apps/web/src/features/surveys/`, `apps/web/src/features/auth/`, `apps/web/src/components/` | Priorizar el lenguaje de encuesta y publicacion en el flujo principal | React, react-query, copy UI | Medio | Terminado |
-| Seeds, tests y documentacion | `apps/api/tests/`, `apps/api/scripts/`, `README.md`, `ARCHITECTURE.md` | Mantener consistencia del sistema tras el reenfoque | Backend y frontend | Alto | En progreso |
+| Seeds, tests y documentacion | `apps/api/tests/`, `apps/api/scripts/`, `README.md`, `ARCHITECTURE.md`, `apps/web/src/features/public/`, `apps/web/src/features/surveys/`, `apps/web/src/api/types.ts` | Mantener consistencia del sistema tras el reenfoque | Backend y frontend | Alto | Terminado |
 
 ## Orden propuesto
 1. Backend refactor tecnico pendiente - limpiar el trabajo ya hecho en services y manejo de errores para reducir ruido antes del cambio de dominio.
@@ -30,36 +30,42 @@
 4. UX de publicacion - bajar el peso visual y conceptual de `version` para que el flujo principal sea crear encuesta y publicar link.
 5. Seeds, tests y documentacion - alinear fixtures, seeds y docs al nuevo dominio.
 
-## Modulo actual: UX de publicacion
+## Modulo actual: Seeds, tests y documentacion
 ### Auditoria
-- Hallazgo: aunque el flujo principal ya crea una encuesta y genera un link publico, la UX visible sigue hablando de `versiones` en login, dashboard y selectores.
-- Impacto: el producto se percibe como una herramienta interna de configuracion en vez de un survey builder con encuestas publicadas y links compartibles.
-- Evidencia: copy visible en `apps/web/src/features/auth/login-page.tsx`, `apps/web/src/features/dashboard/dashboard-page.tsx`, `apps/web/src/features/surveys/survey-links-page.tsx` y `apps/web/src/features/surveys/survey-templates-page.tsx`.
+- Hallazgo: la documentacion principal y los seeds demo siguen mezclando branding ATC, clientes demo, links unicos y contratos con `customer_name`, aunque la etapa activa ya es masiva y publica.
+- Impacto: el repositorio transmite un modelo funcional distinto al que estamos construyendo y deja ruido en los contratos expuestos a frontend.
+- Evidencia: `README.md`, `ARCHITECTURE.md`, `apps/api/scripts/seed_demo_survey_data.py`, `apps/api/app/schemas/survey.py`, `apps/api/app/services/response.py`, `apps/api/app/services/public_survey.py`, `apps/web/src/api/types.ts`.
 
 ### Plan propuesto
-- Objetivo del modulo: hacer que la UX hable primero de encuestas y publicaciones, dejando `version` como detalle secundario del backend.
+- Objetivo del modulo: alinear contratos, seeds y documentacion al survey builder de etapa 1, sin requisitos de cliente para el flujo principal.
 - Cambios:
-- ajustar copy y etiquetas del flujo de login, dashboard, encuestas y links
-- reflejar el hito en el seguimiento para dejar trazabilidad del reenfoque UX
+- renombrar contratos visibles de cliente a respondente o destinatario segun corresponda
+- simplificar el seed demo a links publicos reutilizables con respuestas masivas
+- retirar la ruta de `customers` de la superficie activa de la API
+- reescribir README y arquitectura para reflejar el alcance actual
 - Riesgos:
-- que el dashboard y la gestion de links sigan exponiendo `version` como concepto dominante si se omite algun punto visible
+- dejar referencias internas o pruebas rotas si algun contrato de frontend sigue esperando `customer_name`
 - Validaciones:
+- `pytest apps/api/tests`
 - `npm.cmd --prefix apps/web run lint`
 - `npm.cmd --prefix apps/web run test`
 - `npm.cmd --prefix apps/web run build`
 - Criterios de aceptacion:
-- la UX visible prioriza encuesta + publicacion + link publico
-- `version` solo queda como dato secundario donde aporta contexto
+- los contratos visibles usan lenguaje consistente con respondentes y publicaciones publicas
+- el seed demo genera solo datos utiles para encuestas masivas
+- la documentacion principal describe el producto actual y no el modelo heredado
 
 ### Aprobacion del usuario
 - Estado: Aprobado
-- Nota: el usuario pidio continuar con el flujo principal de creacion de encuesta y link publico masivo.
+- Nota: el usuario pidio continuar con el reenfoque del producto.
 
 ### Implementacion
 - Cambios aplicados:
-- Se reemplazo el lenguaje visible de `version` por `publicacion` en dashboard, selectores de links y tarjetas de encuestas.
-- Se ajusto el hero de login y la encuesta sugerida para reforzar el flujo de encuesta + publicacion + link publico.
-- Se actualizo el seguimiento para separar este hito UX del refactor de dominio ya consolidado.
+- Se renombro el contrato visible de respuestas a `respondent_name` y el de encuesta publica a `recipient_name`.
+- Se ajustaron las vistas publica y de respuestas para dejar de hablar de cliente como requisito.
+- Se retiro `customers` de la superficie activa registrada en FastAPI.
+- Se reescribio el seed demo para generar solo links publicos reutilizables con respuestas simuladas.
+- Se actualizaron README y ARCHITECTURE.md al alcance real del survey builder.
 - Desviaciones frente al plan:
 - Ninguna
 
@@ -70,14 +76,14 @@
 - `npm.cmd --prefix apps/web run test` -> 5 passed
 - `npm.cmd --prefix apps/web run build` -> ok
 - Manual sugerida:
-- Validar visualmente que el dashboard, la creacion de encuestas y la gestion de links prioricen la idea de publicacion.
+- Confirmar que la encuesta publica y la tabla de respuestas muestran respondentes sin asumir cliente vinculado.
 - Pendiente:
-- continuar con seeds y documentacion residual del survey builder
+- ninguno en este hito
 
 ### Cierre del modulo
 - Estado: Terminado
-- Commit: `9d5cfe1` - `refactor(ux): prioritize survey publishing language`
-- Siguiente paso: continuar con seeds y documentacion residual.
+- Commit: `928d623` - `refactor(core): align contracts with public survey flow`
+- Siguiente paso: revisar riesgos residuales y decidir si conviene limpiar nombres internos como `template` en una fase posterior.
 
 ## Historial de hitos
 - 2026-04-03 - Backend refactor tecnico pendiente - En curso - Se creo archivo de seguimiento y se definio el primer hito.
@@ -86,7 +92,8 @@
 - 2026-04-03 - Dominio survey builder - Terminado - Commit `refactor(domain): focus product on survey builder` con backend y frontend validados.
 - 2026-04-03 - Dominio survey builder - Terminado - Commit `feat(surveys): create public links during survey setup` para crear encuesta y publicar link en un solo flujo.
 - 2026-04-03 - UX de publicacion - Terminado - Commit `9d5cfe1` con copy y filtros alineados al lenguaje de encuesta + publicacion.
+- 2026-04-03 - Seeds, tests y documentacion - Terminado - Commit `928d623` para alinear contratos, seeds y superficie activa al survey builder de etapa 1.
 
 ## Riesgos residuales
 - Persisten nombres internos como `template` y `version` en contratos y modelos; por ahora son aceptables si no contaminan la UX principal.
-- Falta cerrar el alineamiento final de seeds y documentacion para que el mensaje del producto sea uniforme.
+- Sigue existiendo el modelo `Customer` como extension de futuro CRM; no participa en el flujo principal, pero todavia forma parte del dominio interno.
