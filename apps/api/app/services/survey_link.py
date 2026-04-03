@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.domain.survey_enums import SurveyLinkType
 from app.models.customer import Customer
 from app.models.survey import SurveyLink, SurveyTemplate
+from app.models.user import User
 from app.schemas.survey import SurveyLinkCreate, SurveyLinkRead
 from app.services.errors import NotFoundError
 

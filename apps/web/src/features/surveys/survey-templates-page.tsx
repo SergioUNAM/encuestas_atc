@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -98,6 +99,7 @@ const serviceQualityPreset: TemplateForm = {
 export function SurveyTemplatesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const [createdLink, setCreatedLink] = useState<SurveyLink | null>(null);
 
   const templatesQuery = useQuery({
     queryKey: ["templates"],
@@ -109,33 +111,46 @@ export function SurveyTemplatesPage() {
   });
 
   const createTemplate = useMutation({
-    mutationFn: async (values: TemplateForm) =>
-      apiFetch<SurveyTemplate>("/survey-templates", {
-        method: "POST",
-        body: JSON.stringify({
-          ...values,
-          description: values.description || null,
-          questions: values.questions.map((question, index) => ({
-            prompt: question.prompt,
-            helper_text: question.helper_text || null,
-            type: question.type,
-            is_required: question.is_required,
-            is_active: question.is_active,
-            display_order: index + 1,
-            options:
-              question.type === "single_choice"
-                ? (question.optionsText
-                    ?.split(",")
-                    .map((option) => option.trim())
-                    .filter(Boolean) ?? [])
-                : null,
-            min_value: question.type === "text" ? null : question.min_value,
-            max_value: question.type === "text" ? null : question.max_value,
-          })),
-        }),
-      }),
-    onSuccess: () => {
+    mutationFn: async (values: TemplateForm) => {
+        const template = await apiFetch<SurveyTemplate>("/survey-templates", {
+          method: "POST",
+          body: JSON.stringify({
+            ...values,
+            description: values.description || null,
+            questions: values.questions.map((question, index) => ({
+              prompt: question.prompt,
+              helper_text: question.helper_text || null,
+              type: question.type,
+              is_required: question.is_required,
+              is_active: question.is_active,
+              display_order: index + 1,
+              options:
+                question.type === "single_choice"
+                  ? (question.optionsText
+                      ?.split(",")
+                      .map((option) => option.trim())
+                      .filter(Boolean) ?? [])
+                  : null,
+              min_value: question.type === "text" ? null : question.min_value,
+              max_value: question.type === "text" ? null : question.max_value,
+            })),
+          }),
+        });
+
+        const link = await apiFetch<SurveyLink>("/survey-links", {
+          method: "POST",
+          body: JSON.stringify({
+            template_id: template.id,
+            link_type: "open",
+          }),
+        });
+
+        return { template, link };
+    },
+    onSuccess: ({ link }) => {
       void queryClient.invalidateQueries({ queryKey: ["templates"] });
+      void queryClient.invalidateQueries({ queryKey: ["links"] });
+      setCreatedLink(link);
       reset();
     },
   });
@@ -187,9 +202,9 @@ export function SurveyTemplatesPage() {
     <div className="page two-column">
       <section className="panel">
         <div className="section-heading">
-          <h2>Versiones</h2>
+          <h2>Encuestas publicadas</h2>
           <p className="muted">
-            Consulta y publica las versiones disponibles de cada encuesta.
+            Consulta tus encuestas y copia su link público cuando lo necesites.
           </p>
         </div>
 
@@ -225,18 +240,20 @@ export function SurveyTemplatesPage() {
                       ))}
                     </ul>
                     <div className="template-actions">
-                      <button
-                        type="button"
-                        className="ghost-button"
-                        disabled={
-                          !template.is_active || createOpenLink.isPending
-                        }
-                        onClick={() => createOpenLink.mutate(template.id)}
-                      >
-                        {createOpenLink.isPending
-                          ? "Generando..."
-                          : "Generar enlace"}
-                      </button>
+                      {!openLink ? (
+                        <button
+                          type="button"
+                          className="ghost-button"
+                          disabled={
+                            !template.is_active || createOpenLink.isPending
+                          }
+                          onClick={() => createOpenLink.mutate(template.id)}
+                        >
+                          {createOpenLink.isPending
+                            ? "Generando..."
+                            : "Generar link público"}
+                        </button>
+                      ) : null}
                       {openLink ? (
                         <button
                           type="button"
@@ -252,7 +269,7 @@ export function SurveyTemplatesPage() {
                     {openLink ? (
                       <div className="link-box">
                         <p className="muted">
-                          Enlace disponible para esta versión
+                          Link público disponible para esta encuesta
                         </p>
                         <a
                           href={openLink.url}
@@ -269,7 +286,7 @@ export function SurveyTemplatesPage() {
               })()}
               {!template.is_active ? (
                 <p className="muted">
-                  Activa esta versión para publicar un enlace.
+                  Activa esta encuesta para publicar un link.
                 </p>
               ) : null}
               {createOpenLink.error ? (
@@ -278,49 +295,77 @@ export function SurveyTemplatesPage() {
             </article>
           ))}
           {!templatesQuery.data?.length ? (
-            <p>Aún no hay versiones registradas.</p>
+            <p>Aún no hay encuestas registradas.</p>
           ) : null}
         </div>
       </section>
 
       <section className="panel">
         <div className="section-heading">
-          <h2>Nueva versión</h2>
-          <p className="muted">Solo disponible para administradores.</p>
+          <h2>Nueva encuesta</h2>
+          <p className="muted">
+            Crea una encuesta y genera su link público en el mismo flujo.
+          </p>
         </div>
 
         {!canManage ? (
-          <p>Tu perfil solo puede consultar las versiones disponibles.</p>
+          <p>Tu perfil solo puede consultar las encuestas disponibles.</p>
         ) : (
           <form className="stack" onSubmit={onSubmit}>
             <div className="inline-grid">
               <button
                 type="button"
                 className="ghost-button"
-                onClick={() => reset(serviceQualityPreset)}
+                onClick={() => {
+                  setCreatedLink(null);
+                  reset(serviceQualityPreset);
+                }}
               >
                 Usar versión sugerida
               </button>
               <button
                 type="button"
                 className="ghost-button"
-                onClick={() =>
+                onClick={() => {
+                  setCreatedLink(null);
                   reset({
                     name: "",
                     description: "",
                     is_active: true,
                     version: 1,
                     questions: [defaultQuestion],
-                  })
-                }
+                  });
+                }}
               >
                 Crear desde cero
               </button>
             </div>
             <p className="muted">
-              La versión sugerida incluye una base de calidad del servicio lista
-              para publicar.
+              La versión sugerida incluye una base lista para compartir de forma
+              masiva.
             </p>
+            {createdLink ? (
+              <div className="link-box">
+                <p className="muted">Link público generado</p>
+                <a
+                  href={createdLink.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-link"
+                >
+                  {createdLink.url}
+                </a>
+                <div className="template-actions">
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => navigator.clipboard.writeText(createdLink.url)}
+                  >
+                    Copiar link
+                  </button>
+                </div>
+              </div>
+            ) : null}
             <label>
               Nombre
               <input
@@ -442,7 +487,9 @@ export function SurveyTemplatesPage() {
               className="primary-button"
               disabled={isSubmitting || createTemplate.isPending}
             >
-              {createTemplate.isPending ? "Guardando..." : "Guardar versión"}
+              {createTemplate.isPending
+                ? "Creando encuesta..."
+                : "Crear encuesta y generar link"}
             </button>
           </form>
         )}

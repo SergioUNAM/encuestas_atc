@@ -107,20 +107,13 @@ def test_public_survey_submission_and_metrics(client: TestClient):
     template = create_template(client, admin_headers)
     template_id = template["id"]
 
-    customer = client.post(
-        "/api/v1/customers",
-        headers=admin_headers,
-        json={"full_name": "Cliente Uno", "email": "cliente@test.example.com", "phone": "555", "external_ref": "CRM-1"},
-    )
-    assert customer.status_code == 200
-    customer_id = customer.json()["id"]
-
     link = client.post(
         "/api/v1/survey-links",
         headers=admin_headers,
-        json={"customer_id": customer_id, "template_id": template_id, "interaction_reference": "CALL-1"},
+        json={"template_id": template_id, "interaction_reference": "CALL-1"},
     )
     assert link.status_code == 201
+    assert link.json()["link_type"] == "open"
     token = link.json()["token"]
 
     public_get = client.get(f"/api/v1/public/surveys/{token}")
@@ -144,7 +137,7 @@ def test_public_survey_submission_and_metrics(client: TestClient):
     assert summary["total_links"] == 1
     assert summary["total_responses"] == 1
     assert summary["response_rate"] == 100.0
-    assert dashboard.json()["links_by_status"][0]["label"] == "Respondido"
+    assert dashboard.json()["links_by_type"][0]["label"] == "Reutilizable"
 
 
 def test_open_link_allows_multiple_responses_without_customer(client: TestClient):
@@ -215,17 +208,10 @@ def test_dashboard_can_filter_by_template(client: TestClient):
     template = create_template(client, admin_headers)
     template_id = template["id"]
 
-    customer = client.post(
-        "/api/v1/customers",
-        headers=admin_headers,
-        json={"full_name": "Cliente Filtro", "email": "filtro@test.example.com"},
-    )
-    assert customer.status_code == 200
-
     link = client.post(
         "/api/v1/survey-links",
         headers=admin_headers,
-        json={"customer_id": customer.json()["id"], "template_id": template_id, "interaction_reference": "FILTER-1"},
+        json={"template_id": template_id, "interaction_reference": "FILTER-1"},
     )
     assert link.status_code == 201
 
@@ -255,6 +241,21 @@ def test_dashboard_can_filter_by_template(client: TestClient):
     assert questions[0]["average_score"] == 5.0
     assert questions[0]["breakdown"][-1]["label"] == "5"
     assert questions[0]["breakdown"][-1]["count"] == 1
+
+
+def test_link_creation_defaults_to_open_without_customer(client: TestClient):
+    admin_headers = auth_headers(client)
+    template = create_template(client, admin_headers)
+
+    response = client.post(
+        "/api/v1/survey-links",
+        headers=admin_headers,
+        json={"template_id": template["id"]},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["link_type"] == "open"
+    assert response.json()["customer_id"] is None
 
 
 def test_surveys_list_exposes_business_entity_and_latest_version(client: TestClient):

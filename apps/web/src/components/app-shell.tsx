@@ -4,8 +4,8 @@ import { useAuth } from "../features/auth/use-auth";
 
 const links = [
   { to: "/", label: "Tableros" },
-  { to: "/templates", label: "Versiones" },
-  { to: "/links", label: "Enlaces" },
+  { to: "/templates", label: "Encuestas" },
+  { to: "/links", label: "Links públicos" },
   { to: "/responses", label: "Respuestas" },
 ];
 
@@ -16,10 +16,10 @@ export function AppShell() {
     <div className="shell">
       <aside className="sidebar">
         <div>
-          <p className="eyebrow">ATC</p>
+          <p className="eyebrow">Survey Builder</p>
           <h1>Encuestas</h1>
           <p className="muted">
-            Seguimiento de satisfacción y desempeño por encuesta.
+            Crea encuestas, comparte links públicos y revisa resultados.
           </p>
         </div>
 

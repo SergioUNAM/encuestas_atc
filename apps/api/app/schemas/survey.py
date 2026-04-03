@@ -109,15 +109,9 @@ class SurveyRead(BaseModel):
 class SurveyLinkCreate(BaseModel):
     customer_id: str | None = None
     template_id: str
-    link_type: SurveyLinkType = SurveyLinkType.UNIQUE
+    link_type: SurveyLinkType = SurveyLinkType.OPEN
     interaction_reference: str | None = None
     expires_at: datetime | None = None
-
-    @model_validator(mode="after")
-    def validate_link_target(self):
-        if self.link_type == SurveyLinkType.UNIQUE and not self.customer_id:
-            raise ValueError("Los links unicos requieren un cliente")
-        return self
 
 
 class SurveyLinkRead(BaseModel):

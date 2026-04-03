@@ -1,19 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Customer, SurveyLink } from "../../api/types";
 import {
-  createCustomer,
   createSurveyLink,
-  getCustomers,
   getSurveyLinks,
   getSurveyTemplates,
 } from "./survey-links-api";
-
-export function useCustomers() {
-  return useQuery({
-    queryKey: ["customers"],
-    queryFn: getCustomers,
-  });
-}
+import type { SurveyLink } from "../../api/types";
 
 export function useSurveyTemplates() {
   return useQuery({
@@ -26,17 +17,6 @@ export function useSurveyLinks() {
   return useQuery({
     queryKey: ["links"],
     queryFn: getSurveyLinks,
-  });
-}
-
-export function useCreateCustomer(onSuccess?: (customer: Customer) => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: createCustomer,
-    onSuccess: (customer) => {
-      void queryClient.invalidateQueries({ queryKey: ["customers"] });
-      onSuccess?.(customer);
-    },
   });
 }
 
