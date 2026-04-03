@@ -7,6 +7,11 @@ export type CreateSurveyLinkPayload = {
   expires_at?: string | null;
 };
 
+export type UpdateSurveyLinkPayload = {
+  interaction_reference?: string | null;
+  expires_at?: string | null;
+};
+
 export function getSurveyTemplates(): Promise<SurveyTemplate[]> {
   return apiFetch<SurveyTemplate[]>("/survey-templates");
 }
@@ -28,6 +33,19 @@ export function createSurveyLink(
     body: JSON.stringify({
       ...payload,
       link_type: "open",
+      interaction_reference: payload.interaction_reference || null,
+      expires_at: toUtcIsoDatetime(payload.expires_at),
+    }),
+  });
+}
+
+export function updateSurveyLink(
+  linkId: string,
+  payload: UpdateSurveyLinkPayload,
+): Promise<SurveyLink> {
+  return apiFetch<SurveyLink>(`/survey-links/${linkId}`, {
+    method: "PATCH",
+    body: JSON.stringify({
       interaction_reference: payload.interaction_reference || null,
       expires_at: toUtcIsoDatetime(payload.expires_at),
     }),

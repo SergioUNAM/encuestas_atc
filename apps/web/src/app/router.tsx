@@ -4,7 +4,6 @@ import { AppShell } from "../components/app-shell";
 import { ProtectedRoute } from "../components/protected-route";
 import { LoginPage } from "../features/auth/login-page";
 import { DashboardPage } from "../features/dashboard/dashboard-page";
-import { SurveyLinksPage } from "../features/surveys/survey-links-page";
 import { SurveyResponsesPage } from "../features/surveys/survey-responses-page";
 import { SurveyTemplatesPage } from "../features/surveys/survey-templates-page";
 import { PublicSurveyPage } from "../features/public/public-survey-page";
@@ -26,7 +25,7 @@ export const router = createBrowserRouter([
         children: [
           { path: "/", element: <DashboardPage /> },
           { path: "/templates", element: <SurveyTemplatesPage /> },
-          { path: "/links", element: <SurveyLinksPage /> },
+          { path: "/links", element: <Navigate to="/templates" replace /> },
           { path: "/responses", element: <SurveyResponsesPage /> },
         ],
       },

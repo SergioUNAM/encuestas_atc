@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,6 +7,13 @@ import { z } from "zod";
 import { apiFetch } from "../../api/client";
 import type { SurveyLink, SurveyTemplate } from "../../api/types";
 import { useAuth } from "../auth/use-auth";
+import { createSurveyLink } from "./survey-links-api";
+import {
+  useCreateSurveyLink,
+  useSurveyLinks,
+  useSurveyTemplates,
+  useUpdateSurveyLink,
+} from "./use-survey-links";
 
 const questionSchema = z.object({
   prompt: z.string().min(3, "La pregunta es obligatoria"),
@@ -28,7 +35,18 @@ const templateSchema = z.object({
   questions: z.array(questionSchema).min(1, "Agrega al menos una pregunta"),
 });
 
+const linkSettingsSchema = z.object({
+  interaction_reference: z.string().optional(),
+  expires_at: z.string().optional(),
+});
+
 type TemplateForm = z.infer<typeof templateSchema>;
+type LinkSettingsForm = z.infer<typeof linkSettingsSchema>;
+type LinkConfigTarget = {
+  template: SurveyTemplate;
+  link: SurveyLink | null;
+};
+type LinkStateTone = "neutral" | "success" | "warning" | "danger";
 
 const defaultQuestion = {
   prompt: "",
@@ -96,6 +114,62 @@ const serviceQualityPreset: TemplateForm = {
   ],
 };
 
+function formatDateTimeLabel(value: string): string {
+  return new Intl.DateTimeFormat("es-MX", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
+function toDatetimeLocalValue(value: string | null | undefined): string {
+  if (!value) return "";
+  const date = new Date(value);
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
+}
+
+function getLinkState(
+  link: SurveyLink | null,
+): { label: string; detail: string; tone: LinkStateTone } {
+  if (!link) {
+    return {
+      label: "Sin enlace",
+      detail: "Genera o configura un enlace publico para compartir esta encuesta.",
+      tone: "neutral",
+    };
+  }
+
+  if (link.expires_at) {
+    const expiresAt = new Date(link.expires_at);
+    if (expiresAt.getTime() <= Date.now()) {
+      return {
+        label: "Expirado",
+        detail: `Dejo de estar disponible el ${formatDateTimeLabel(link.expires_at)}.`,
+        tone: "danger",
+      };
+    }
+
+    return {
+      label: "Disponible",
+      detail: `Disponible hasta el ${formatDateTimeLabel(link.expires_at)}.`,
+      tone: "warning",
+    };
+  }
+
+  return {
+    label: "Disponible",
+    detail: "Activo sin fecha de cierre.",
+    tone: "success",
+  };
+}
+
+function getQuestionTypeLabel(type: SurveyTemplate["questions"][number]["type"]): string {
+  if (type === "single_choice") return "Seleccion unica";
+  if (type === "scale") return "Escala";
+  if (type === "nps") return "NPS";
+  return "Texto";
+}
+
 export function SurveyTemplatesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -103,15 +177,11 @@ export function SurveyTemplatesPage() {
   const [previewTemplate, setPreviewTemplate] = useState<SurveyTemplate | null>(
     null,
   );
+  const [linkConfigTarget, setLinkConfigTarget] =
+    useState<LinkConfigTarget | null>(null);
 
-  const templatesQuery = useQuery({
-    queryKey: ["templates"],
-    queryFn: () => apiFetch<SurveyTemplate[]>("/survey-templates"),
-  });
-  const linksQuery = useQuery({
-    queryKey: ["links"],
-    queryFn: () => apiFetch<SurveyLink[]>("/survey-links"),
-  });
+  const templatesQuery = useSurveyTemplates();
+  const linksQuery = useSurveyLinks();
 
   const createTemplate = useMutation({
     mutationFn: async (values: TemplateForm) => {
@@ -140,12 +210,8 @@ export function SurveyTemplatesPage() {
         }),
       });
 
-      const link = await apiFetch<SurveyLink>("/survey-links", {
-        method: "POST",
-        body: JSON.stringify({
-          template_id: template.id,
-          link_type: "open",
-        }),
+      const link = await createSurveyLink({
+        template_id: template.id,
       });
 
       return { template, link };
@@ -157,18 +223,13 @@ export function SurveyTemplatesPage() {
       reset();
     },
   });
-  const createOpenLink = useMutation({
-    mutationFn: (templateId: string) =>
-      apiFetch<SurveyLink>("/survey-links", {
-        method: "POST",
-        body: JSON.stringify({
-          template_id: templateId,
-          link_type: "open",
-        }),
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["links"] });
-    },
+
+  const createOpenLink = useCreateSurveyLink((link) => {
+    setLinkConfigTarget(null);
+    setCreatedLink(link);
+  });
+  const updateOpenLink = useUpdateSurveyLink(() => {
+    setLinkConfigTarget(null);
   });
 
   const {
@@ -189,6 +250,14 @@ export function SurveyTemplatesPage() {
     },
   });
 
+  const linkForm = useForm<LinkSettingsForm>({
+    resolver: zodResolver(linkSettingsSchema),
+    defaultValues: {
+      interaction_reference: "",
+      expires_at: "",
+    },
+  });
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: "questions",
@@ -199,7 +268,53 @@ export function SurveyTemplatesPage() {
     await createTemplate.mutateAsync(values);
   });
 
+  const submitLinkSettings = linkForm.handleSubmit(async (values) => {
+    if (!linkConfigTarget) return;
+
+    const payload = {
+      interaction_reference: values.interaction_reference || null,
+      expires_at: values.expires_at || null,
+    };
+
+    if (linkConfigTarget.link) {
+      await updateOpenLink.mutateAsync({
+        linkId: linkConfigTarget.link.id,
+        payload,
+      });
+      return;
+    }
+
+    await createOpenLink.mutateAsync({
+      template_id: linkConfigTarget.template.id,
+      ...payload,
+    });
+  });
+
   const canManage = user?.role === "admin";
+
+  function getOpenLink(templateId: string): SurveyLink | null {
+    return (
+      linksQuery.data?.find(
+        (link) => link.template_id === templateId && link.link_type === "open",
+      ) ?? null
+    );
+  }
+
+  function openLinkConfig(template: SurveyTemplate, link: SurveyLink | null) {
+    setLinkConfigTarget({ template, link });
+    linkForm.reset({
+      interaction_reference: link?.interaction_reference ?? "",
+      expires_at: toDatetimeLocalValue(link?.expires_at),
+    });
+  }
+
+  function closeLinkConfig() {
+    setLinkConfigTarget(null);
+    linkForm.reset({
+      interaction_reference: "",
+      expires_at: "",
+    });
+  }
 
   return (
     <div className="page two-column">
@@ -207,88 +322,84 @@ export function SurveyTemplatesPage() {
         <div className="section-heading">
           <h2>Encuestas disponibles</h2>
           <p className="muted">
-            Consulta tus encuestas y copia su enlace cuando lo necesites.
+            Consulta tus encuestas, revisa si el enlace esta activo y compartelo
+            cuando lo necesites.
           </p>
         </div>
 
         <div className="stack">
-          {templatesQuery.data?.map((template) => (
-            <article key={template.id} className="subpanel">
-              {(() => {
-                const openLink = linksQuery.data?.find(
-                  (link) =>
-                    link.template_id === template.id &&
-                    link.link_type === "open",
-                );
+          {templatesQuery.data?.map((template) => {
+            const openLink = getOpenLink(template.id);
+            const linkState = getLinkState(openLink);
 
-                return (
-                  <>
-                    <div className="template-header">
-                      <div>
-                        <strong>{template.name}</strong>
-                        <p className="muted">
-                          {template.description ||
-                            "Encuesta lista para compartir y revisar resultados."}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="template-actions">
-                      <button
-                        type="button"
-                        className="ghost-button"
-                        onClick={() => setPreviewTemplate(template)}
-                      >
-                        Previsualizar
-                      </button>
-                      {!openLink ? (
-                        <button
-                          type="button"
-                          className="ghost-button"
-                          disabled={
-                            !template.is_active || createOpenLink.isPending
-                          }
-                          onClick={() => createOpenLink.mutate(template.id)}
-                        >
-                          {createOpenLink.isPending
-                            ? "Generando..."
-                            : "Generar enlace"}
-                        </button>
-                      ) : null}
-                      {openLink ? (
-                        <button
-                          type="button"
-                          className="primary-button"
-                          onClick={() =>
-                            navigator.clipboard.writeText(openLink.url)
-                          }
-                        >
-                          Copiar link
-                        </button>
-                      ) : null}
-                    </div>
-                    {openLink ? (
-                      <div className="link-box">
-                        <p className="muted">
-                          Enlace disponible para compartir
-                        </p>
-                        <a
-                          href={openLink.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-link"
-                        >
-                          {openLink.url}
-                        </a>
-                      </div>
-                    ) : null}
-                  </>
-                );
-              })()}
-              {createOpenLink.error ? (
-                <p className="field-error">{createOpenLink.error.message}</p>
-              ) : null}
-            </article>
-          ))}
+            return (
+              <article key={template.id} className="subpanel">
+                <div className="template-header">
+                  <div>
+                    <strong>{template.name}</strong>
+                    <p className="muted">
+                      {template.description ||
+                        "Encuesta lista para compartir y revisar resultados."}
+                    </p>
+                  </div>
+                  <span className={`badge badge-${linkState.tone}`}>
+                    {linkState.label}
+                  </span>
+                </div>
+
+                <p className="muted status-summary">{linkState.detail}</p>
+
+                <div className="template-actions">
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => setPreviewTemplate(template)}
+                  >
+                    Previsualizar
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    disabled={!template.is_active || !canManage}
+                    onClick={() => openLinkConfig(template, openLink)}
+                  >
+                    {openLink ? "Configurar enlace" : "Generar enlace"}
+                  </button>
+                  {openLink ? (
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => navigator.clipboard.writeText(openLink.url)}
+                    >
+                      Copiar link
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="link-box">
+                  <p className="muted">
+                    {openLink
+                      ? "Enlace disponible para compartir"
+                      : "Todavia no hay un enlace publico para esta encuesta"}
+                  </p>
+                  {openLink ? (
+                    <a
+                      href={openLink.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-link"
+                    >
+                      {openLink.url}
+                    </a>
+                  ) : (
+                    <p className="muted">
+                      Abre la configuracion del enlace para dejarla disponible.
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
           {!templatesQuery.data?.length ? (
             <p>Aun no hay encuestas registradas.</p>
           ) : null}
@@ -543,13 +654,7 @@ export function SurveyTemplatesPage() {
                       ) : null}
                     </div>
                     <span className="badge">
-                      {question.type === "single_choice"
-                        ? "Seleccion unica"
-                        : question.type === "scale"
-                          ? "Escala"
-                          : question.type === "nps"
-                            ? "NPS"
-                            : "Texto"}
+                      {getQuestionTypeLabel(question.type)}
                     </span>
                   </div>
 
@@ -567,6 +672,112 @@ export function SurveyTemplatesPage() {
                 </article>
               ))}
             </div>
+          </section>
+        </div>
+      ) : null}
+
+      {linkConfigTarget ? (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={closeLinkConfig}
+        >
+          <section
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="survey-link-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">Disponibilidad</p>
+                <h3 id="survey-link-title">{linkConfigTarget.template.name}</h3>
+                <p className="muted">
+                  Configura el enlace publico sin salir del panel de encuestas.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={closeLinkConfig}
+              >
+                Cerrar
+              </button>
+            </div>
+
+            <div className="preview-meta">
+              <span
+                className={`badge badge-${getLinkState(linkConfigTarget.link).tone}`}
+              >
+                {getLinkState(linkConfigTarget.link).label}
+              </span>
+            </div>
+
+            <form className="stack" onSubmit={submitLinkSettings}>
+              {linkConfigTarget.link ? (
+                <div className="link-box">
+                  <p className="muted">Enlace actual</p>
+                  <a
+                    href={linkConfigTarget.link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-link"
+                  >
+                    {linkConfigTarget.link.url}
+                  </a>
+                </div>
+              ) : null}
+
+              <label>
+                Referencia interna
+                <input
+                  {...linkForm.register("interaction_reference")}
+                  placeholder="CSAT-Q2-2026"
+                />
+              </label>
+
+              <label>
+                Fecha de cierre
+                <input
+                  {...linkForm.register("expires_at")}
+                  type="datetime-local"
+                />
+              </label>
+
+              <p className="muted">
+                Si dejas la fecha vacia, el enlace quedara disponible sin cierre
+                automatico.
+              </p>
+
+              {createOpenLink.error ? (
+                <p className="field-error">{createOpenLink.error.message}</p>
+              ) : null}
+              {updateOpenLink.error ? (
+                <p className="field-error">{updateOpenLink.error.message}</p>
+              ) : null}
+
+              <div className="template-actions">
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={createOpenLink.isPending || updateOpenLink.isPending}
+                >
+                  {createOpenLink.isPending || updateOpenLink.isPending
+                    ? "Guardando..."
+                    : linkConfigTarget.link
+                      ? "Guardar cambios"
+                      : "Generar enlace"}
+                </button>
+                <button
+                  type="button"
+                  className="ghost-button"
+                  onClick={closeLinkConfig}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
           </section>
         </div>
       ) : null}

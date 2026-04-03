@@ -287,6 +287,33 @@ def test_link_creation_defaults_to_open_without_customer(client: TestClient):
     assert response.json()["customer_id"] is None
 
 
+def test_link_can_be_updated_for_expiration_and_reference(client: TestClient):
+    admin_headers = auth_headers(client)
+    template = create_template(client, admin_headers)
+    link = client.post(
+        "/api/v1/survey-links",
+        headers=admin_headers,
+        json={"template_id": template["id"]},
+    )
+    assert link.status_code == 201
+
+    updated_at = (datetime.now(UTC) + timedelta(days=3)).isoformat()
+    response = client.patch(
+        f"/api/v1/survey-links/{link.json()['id']}",
+        headers=admin_headers,
+        json={
+            "interaction_reference": "ABRIL-2026",
+            "expires_at": updated_at,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["interaction_reference"] == "ABRIL-2026"
+    assert datetime.fromisoformat(response.json()["expires_at"]) == datetime.fromisoformat(
+        updated_at,
+    ).replace(tzinfo=None)
+
+
 def test_surveys_list_exposes_business_entity_and_latest_version(client: TestClient):
     admin_headers = auth_headers(client)
     template = create_template(client, admin_headers)

@@ -10,7 +10,7 @@ from app.domain.survey_enums import SurveyLinkType
 from app.models.customer import Customer
 from app.models.survey import SurveyLink, SurveyTemplate
 from app.models.user import User
-from app.schemas.survey import SurveyLinkCreate, SurveyLinkRead
+from app.schemas.survey import SurveyLinkCreate, SurveyLinkRead, SurveyLinkUpdate
 from app.services.errors import NotFoundError
 
 
@@ -52,6 +52,20 @@ def create_link(db: Session, payload: SurveyLinkCreate, current_user: User) -> S
         interaction_reference=payload.interaction_reference,
         expires_at=payload.expires_at,
     )
+    db.add(link)
+    db.commit()
+    db.refresh(link)
+    return _to_read(link)
+
+
+def update_link(db: Session, link_id: str, payload: SurveyLinkUpdate) -> SurveyLinkRead:
+    link = db.get(SurveyLink, link_id)
+    if not link:
+        raise NotFoundError("Enlace no encontrado")
+
+    link.interaction_reference = payload.interaction_reference
+    link.expires_at = payload.expires_at
+
     db.add(link)
     db.commit()
     db.refresh(link)

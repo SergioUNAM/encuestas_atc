@@ -5,7 +5,6 @@ import { useAuth } from "../features/auth/use-auth";
 const links = [
   { to: "/", label: "Resultados" },
   { to: "/templates", label: "Encuestas" },
-  { to: "/links", label: "Enlaces" },
   { to: "/responses", label: "Respuestas" },
 ];
 

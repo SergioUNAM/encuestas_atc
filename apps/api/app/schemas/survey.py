@@ -114,6 +114,11 @@ class SurveyLinkCreate(BaseModel):
     expires_at: datetime | None = None
 
 
+class SurveyLinkUpdate(BaseModel):
+    interaction_reference: str | None = None
+    expires_at: datetime | None = None
+
+
 class SurveyLinkRead(BaseModel):
     id: str
     token: str

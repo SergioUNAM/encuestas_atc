@@ -327,6 +327,26 @@ textarea {
   font-weight: 700;
 }
 
+.badge-success {
+  background: rgba(102, 199, 165, 0.2);
+  color: #1d6a52;
+}
+
+.badge-warning {
+  background: rgba(255, 214, 200, 0.9);
+  color: #9a3f1e;
+}
+
+.badge-danger {
+  background: rgba(194, 65, 12, 0.16);
+  color: #9f3412;
+}
+
+.badge-neutral {
+  background: rgba(20, 33, 41, 0.08);
+  color: var(--text-soft);
+}
+
 .field-error {
   color: #c2410c;
 }
@@ -422,6 +442,10 @@ td {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 16px;
+}
+
+.status-summary {
+  margin-top: 14px;
 }
 
 .link-box {
