@@ -439,6 +439,39 @@ td {
   word-break: break-all;
 }
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(19, 32, 40, 0.42);
+  backdrop-filter: blur(10px);
+  z-index: 20;
+}
+
+.modal-card {
+  width: min(760px, 100%);
+  max-height: min(86vh, 920px);
+  overflow-y: auto;
+  padding: 28px 24px 24px;
+  border-radius: 28px;
+  background: var(--surface-strong);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 30px 80px rgba(19, 32, 40, 0.22);
+}
+
+.preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 20px;
+}
+
+.preview-question {
+  gap: 12px;
+}
+
 @media (max-width: 1100px) {
   .metric-grid,
   .two-column,
@@ -469,7 +502,8 @@ td {
   .content,
   .login-hero,
   .public-screen,
-  .panel {
+  .panel,
+  .modal-card {
     padding: 24px 18px 18px;
   }
 

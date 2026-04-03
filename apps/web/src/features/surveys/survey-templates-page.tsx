@@ -100,6 +100,9 @@ export function SurveyTemplatesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [createdLink, setCreatedLink] = useState<SurveyLink | null>(null);
+  const [previewTemplate, setPreviewTemplate] = useState<SurveyTemplate | null>(
+    null,
+  );
 
   const templatesQuery = useQuery({
     queryKey: ["templates"],
@@ -224,22 +227,19 @@ export function SurveyTemplatesPage() {
                       <div>
                         <strong>{template.name}</strong>
                         <p className="muted">
-                          Version {template.version} -{" "}
-                          {template.is_active ? "Activa" : "Inactiva"}
+                          {template.description ||
+                            "Encuesta lista para compartir y revisar resultados."}
                         </p>
                       </div>
-                      <span className="badge">
-                        {template.questions.length} preguntas
-                      </span>
                     </div>
-                    <ul className="question-preview">
-                      {template.questions.map((question) => (
-                        <li key={question.id}>
-                          {question.display_order}. {question.prompt}
-                        </li>
-                      ))}
-                    </ul>
                     <div className="template-actions">
+                      <button
+                        type="button"
+                        className="ghost-button"
+                        onClick={() => setPreviewTemplate(template)}
+                      >
+                        Previsualizar
+                      </button>
                       {!openLink ? (
                         <button
                           type="button"
@@ -284,11 +284,6 @@ export function SurveyTemplatesPage() {
                   </>
                 );
               })()}
-              {!template.is_active ? (
-                <p className="muted">
-                  Activa esta encuesta para generar un enlace.
-                </p>
-              ) : null}
               {createOpenLink.error ? (
                 <p className="field-error">{createOpenLink.error.message}</p>
               ) : null}
@@ -493,6 +488,88 @@ export function SurveyTemplatesPage() {
           </form>
         )}
       </section>
+
+      {previewTemplate ? (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => setPreviewTemplate(null)}
+        >
+          <section
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="survey-preview-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">Previsualizacion</p>
+                <h3 id="survey-preview-title">{previewTemplate.name}</h3>
+                <p className="muted">
+                  {previewTemplate.description ||
+                    "Encuesta sin descripcion adicional."}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={() => setPreviewTemplate(null)}
+              >
+                Cerrar
+              </button>
+            </div>
+
+            <div className="preview-meta">
+              <span className="badge">
+                {previewTemplate.questions.length} preguntas
+              </span>
+              <span className="badge">
+                {previewTemplate.is_active ? "Activa" : "Inactiva"}
+              </span>
+              <span className="badge">Version {previewTemplate.version}</span>
+            </div>
+
+            <div className="stack">
+              {previewTemplate.questions.map((question) => (
+                <article key={question.id} className="subpanel preview-question">
+                  <div className="template-header">
+                    <div>
+                      <strong>
+                        {question.display_order}. {question.prompt}
+                      </strong>
+                      {question.helper_text ? (
+                        <p className="muted">{question.helper_text}</p>
+                      ) : null}
+                    </div>
+                    <span className="badge">
+                      {question.type === "single_choice"
+                        ? "Seleccion unica"
+                        : question.type === "scale"
+                          ? "Escala"
+                          : question.type === "nps"
+                            ? "NPS"
+                            : "Texto"}
+                    </span>
+                  </div>
+
+                  {question.options?.length ? (
+                    <p className="muted">
+                      Opciones: {question.options.join(", ")}
+                    </p>
+                  ) : null}
+
+                  {question.type !== "text" ? (
+                    <p className="muted">
+                      Rango: {question.min_value ?? 0} - {question.max_value ?? 0}
+                    </p>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }
