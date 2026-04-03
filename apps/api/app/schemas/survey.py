@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
-from app.models.survey import QuestionType, SurveyLinkType, SurveyTemplateStatus
+from app.domain.survey_enums import QuestionType, SurveyLinkType, SurveyTemplateStatus
 
 
 class QuestionBase(BaseModel):

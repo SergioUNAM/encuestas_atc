@@ -23,6 +23,7 @@ Monorepo para una webapp de encuestas ATC con `FastAPI`, `React + TypeScript` y 
    - `.\\.venv\\Scripts\\Activate.ps1`
    - `pip install -r apps/api/requirements-dev.txt`
    - `alembic -c apps/api/alembic.ini upgrade head`
+   - `python apps/api/scripts/seed_default_users.py`
    - `uvicorn app.main:app --reload --app-dir apps/api`
 4. Frontend:
    - `npm.cmd install`
@@ -36,7 +37,11 @@ Monorepo para una webapp de encuestas ATC con `FastAPI`, `React + TypeScript` y 
 
 ## Seed inicial
 
-Si no existen roles o usuarios, el backend crea:
+Crear roles y usuarios base de forma explícita:
+
+- `python apps/api/scripts/seed_default_users.py`
+
+Se generan, si no existen:
 
 - `admin@atc.example.com / Admin123!`
 - `supervisor@atc.example.com / Supervisor123!`

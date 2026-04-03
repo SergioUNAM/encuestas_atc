@@ -96,6 +96,42 @@ def test_template_validation(client: TestClient):
     assert response.status_code == 422
 
 
+def test_public_survey_returns_not_found_for_unknown_token(client: TestClient):
+    response = client.get("/api/v1/public/surveys/token-inexistente")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Encuesta no encontrada"
+
+
+def test_agent_cannot_create_template(client: TestClient):
+    agent_headers = auth_headers(client, "agente@test.example.com", "Agente123!")
+    response = client.post(
+        "/api/v1/survey-templates",
+        headers=agent_headers,
+        json={
+            "name": "Encuesta restringida",
+            "description": "Solo admin",
+            "is_active": True,
+            "version": 1,
+            "scoring_config": {},
+            "questions": [
+                {
+                    "prompt": "Como estuvo?",
+                    "helper_text": None,
+                    "type": "scale",
+                    "is_required": True,
+                    "is_active": True,
+                    "display_order": 1,
+                    "options": None,
+                    "min_value": 1,
+                    "max_value": 5,
+                }
+            ],
+        },
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Sin permisos"
+
+
 def test_public_survey_submission_and_metrics(client: TestClient):
     admin_headers = auth_headers(client)
     template = create_template(client, admin_headers)

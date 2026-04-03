@@ -5,7 +5,8 @@ from datetime import datetime
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models.survey import QuestionType, SurveyLink, SurveyResponse, SurveyTemplate
+from app.domain.survey_enums import QuestionType
+from app.models.survey import SurveyLink, SurveyResponse, SurveyTemplate
 from app.models.user import User
 from app.schemas.dashboard import AgentPerformance, DashboardPayload, DashboardSummary, QuestionAnalytics, QuestionBreakdownItem
 

@@ -1,37 +1,13 @@
 from __future__ import annotations
 
 from datetime import datetime
-from enum import StrEnum
 from uuid import uuid4
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-
-
-class QuestionType(StrEnum):
-    SCALE = "scale"
-    SINGLE_CHOICE = "single_choice"
-    TEXT = "text"
-    NPS = "nps"
-
-
-class SurveyLinkStatus(StrEnum):
-    PENDING = "pending"
-    RESPONDED = "responded"
-    EXPIRED = "expired"
-
-
-class SurveyLinkType(StrEnum):
-    UNIQUE = "unique"
-    OPEN = "open"
-
-
-class SurveyTemplateStatus(StrEnum):
-    DRAFT = "draft"
-    PUBLISHED = "published"
-    ARCHIVED = "archived"
+from app.domain.survey_enums import QuestionType, SurveyLinkStatus, SurveyLinkType, SurveyTemplateStatus
 
 
 class Survey(Base):
