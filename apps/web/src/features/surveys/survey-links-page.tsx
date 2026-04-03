@@ -1,10 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { apiFetch } from "../../api/client";
-import type { Customer, SurveyLink, SurveyTemplate } from "../../api/types";
+import {
+  useCreateCustomer,
+  useCreateSurveyLink,
+  useCustomers,
+  useSurveyLinks,
+  useSurveyTemplates,
+} from "./use-survey-links";
 
 const customerSchema = z.object({
   full_name: z.string().min(3, "Nombre requerido"),
@@ -13,89 +17,35 @@ const customerSchema = z.object({
   external_ref: z.string().optional(),
 });
 
-const linkSchema = z.object({
-  link_type: z.enum(["unique", "open"]),
-  customer_id: z.string().optional(),
-  template_id: z.string().min(1, "Selecciona una plantilla"),
-  interaction_reference: z.string().optional(),
-  expires_at: z.string().optional(),
-}).superRefine((values, ctx) => {
-  if (values.link_type === "unique" && !values.customer_id) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["customer_id"],
-      message: "Selecciona un cliente",
-    });
-  }
-});
+const linkSchema = z
+  .object({
+    link_type: z.enum(["unique", "open"]),
+    customer_id: z.string().optional(),
+    template_id: z.string().min(1, "Selecciona una plantilla"),
+    interaction_reference: z.string().optional(),
+    expires_at: z.string().optional(),
+  })
+  .superRefine((values, ctx) => {
+    if (values.link_type === "unique" && !values.customer_id) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["customer_id"],
+        message: "Selecciona un cliente",
+      });
+    }
+  });
 
 type CustomerForm = z.infer<typeof customerSchema>;
 type LinkForm = z.infer<typeof linkSchema>;
 
 export function SurveyLinksPage() {
-  const queryClient = useQueryClient();
-
-  const customersQuery = useQuery({
-    queryKey: ["customers"],
-    queryFn: () => apiFetch<Customer[]>("/customers"),
-  });
-  const templatesQuery = useQuery({
-    queryKey: ["templates"],
-    queryFn: () => apiFetch<SurveyTemplate[]>("/survey-templates"),
-  });
-  const linksQuery = useQuery({
-    queryKey: ["links"],
-    queryFn: () => apiFetch<SurveyLink[]>("/survey-links"),
-  });
-
-  const createCustomer = useMutation({
-    mutationFn: (values: CustomerForm) =>
-      apiFetch<Customer>("/customers", {
-        method: "POST",
-        body: JSON.stringify({
-          ...values,
-          email: values.email || null,
-          phone: values.phone || null,
-          external_ref: values.external_ref || null,
-        }),
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["customers"] });
-      customerForm.reset();
-    },
-  });
-
-  const createLink = useMutation({
-    mutationFn: (values: LinkForm) =>
-      apiFetch<SurveyLink>("/survey-links", {
-        method: "POST",
-        body: JSON.stringify({
-          ...values,
-          customer_id: values.link_type === "unique" ? values.customer_id : null,
-          interaction_reference: values.interaction_reference || null,
-          expires_at: values.expires_at || null,
-        }),
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["links"] });
-      linkForm.reset({
-        link_type: "unique",
-        customer_id: "",
-        template_id: "",
-        interaction_reference: "",
-        expires_at: "",
-      });
-    },
-  });
+  const customersQuery = useCustomers();
+  const templatesQuery = useSurveyTemplates();
+  const linksQuery = useSurveyLinks();
 
   const customerForm = useForm<CustomerForm>({
     resolver: zodResolver(customerSchema),
-    defaultValues: {
-      full_name: "",
-      email: "",
-      phone: "",
-      external_ref: "",
-    },
+    defaultValues: { full_name: "", email: "", phone: "", external_ref: "" },
   });
 
   const linkForm = useForm<LinkForm>({
@@ -108,6 +58,19 @@ export function SurveyLinksPage() {
       expires_at: "",
     },
   });
+
+  const createCustomer = useCreateCustomer(() => customerForm.reset());
+
+  const createLink = useCreateSurveyLink(() =>
+    linkForm.reset({
+      link_type: "unique",
+      customer_id: "",
+      template_id: "",
+      interaction_reference: "",
+      expires_at: "",
+    }),
+  );
+
   const linkType = linkForm.watch("link_type");
 
   return (
@@ -115,36 +78,66 @@ export function SurveyLinksPage() {
       <section className="panel stack">
         <div className="section-heading">
           <h2>Crear enlaces</h2>
-          <p className="muted">Crea clientes, elige una versión y comparte el enlace.</p>
+          <p className="muted">
+            Crea clientes, elige una versión y comparte el enlace.
+          </p>
         </div>
 
-        <form className="stack" onSubmit={customerForm.handleSubmit(async (values) => createCustomer.mutateAsync(values))}>
+        <form
+          className="stack"
+          onSubmit={customerForm.handleSubmit(async (values) =>
+            createCustomer.mutateAsync(values),
+          )}
+        >
           <h3>Nuevo cliente</h3>
           <label>
             Nombre completo
-            <input {...customerForm.register("full_name")} placeholder="María Pérez" />
+            <input
+              {...customerForm.register("full_name")}
+              placeholder="María Pérez"
+            />
           </label>
           <div className="inline-grid">
             <label>
               Email
-              <input {...customerForm.register("email")} placeholder="cliente@correo.com" />
+              <input
+                {...customerForm.register("email")}
+                placeholder="cliente@correo.com"
+              />
             </label>
             <label>
               Teléfono
-              <input {...customerForm.register("phone")} placeholder="+52 555..." />
+              <input
+                {...customerForm.register("phone")}
+                placeholder="+52 555..."
+              />
             </label>
           </div>
           <label>
             Referencia externa
-            <input {...customerForm.register("external_ref")} placeholder="CRM-1004" />
+            <input
+              {...customerForm.register("external_ref")}
+              placeholder="CRM-1004"
+            />
           </label>
-          {createCustomer.error ? <p className="field-error">{createCustomer.error.message}</p> : null}
-          <button type="submit" className="ghost-button" disabled={createCustomer.isPending}>
+          {createCustomer.error ? (
+            <p className="field-error">{createCustomer.error.message}</p>
+          ) : null}
+          <button
+            type="submit"
+            className="ghost-button"
+            disabled={createCustomer.isPending}
+          >
             {createCustomer.isPending ? "Guardando..." : "Crear cliente"}
           </button>
         </form>
 
-        <form className="stack" onSubmit={linkForm.handleSubmit(async (values) => createLink.mutateAsync(values))}>
+        <form
+          className="stack"
+          onSubmit={linkForm.handleSubmit(async (values) =>
+            createLink.mutateAsync(values),
+          )}
+        >
           <h3>Nuevo enlace</h3>
           <label>
             Tipo de enlace
@@ -186,7 +179,9 @@ export function SurveyLinksPage() {
             Referencia
             <input
               {...linkForm.register("interaction_reference")}
-              placeholder={linkType === "open" ? "CSAT-Q2-2026" : "Llamada-78453"}
+              placeholder={
+                linkType === "open" ? "CSAT-Q2-2026" : "Llamada-78453"
+              }
             />
           </label>
           <label>
@@ -194,10 +189,18 @@ export function SurveyLinksPage() {
             <input {...linkForm.register("expires_at")} type="datetime-local" />
           </label>
           {linkForm.formState.errors.customer_id ? (
-            <p className="field-error">{linkForm.formState.errors.customer_id.message}</p>
+            <p className="field-error">
+              {linkForm.formState.errors.customer_id.message}
+            </p>
           ) : null}
-          {createLink.error ? <p className="field-error">{createLink.error.message}</p> : null}
-          <button type="submit" className="primary-button" disabled={createLink.isPending}>
+          {createLink.error ? (
+            <p className="field-error">{createLink.error.message}</p>
+          ) : null}
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={createLink.isPending}
+          >
             {createLink.isPending ? "Generando..." : "Generar enlace"}
           </button>
         </form>
@@ -206,7 +209,10 @@ export function SurveyLinksPage() {
       <section className="panel">
         <div className="section-heading">
           <h2>Enlaces recientes</h2>
-          <p className="muted">Consulta los enlaces creados y vuelve a copiarlos cuando lo necesites.</p>
+          <p className="muted">
+            Consulta los enlaces creados y vuelve a copiarlos cuando lo
+            necesites.
+          </p>
         </div>
 
         <div className="stack">
@@ -215,18 +221,31 @@ export function SurveyLinksPage() {
               <div className="template-header">
                 <div>
                   <strong>
-                    {link.interaction_reference || (link.link_type === "open" ? "Enlace reutilizable" : "Sin referencia")}
+                    {link.interaction_reference ||
+                      (link.link_type === "open"
+                        ? "Enlace reutilizable"
+                        : "Sin referencia")}
                   </strong>
                   <p className="muted">
-                    {new Date(link.created_at).toLocaleString("es-MX")} · {link.link_type === "open" ? "Reutilizable" : "Único"} ·{" "}
+                    {new Date(link.created_at).toLocaleString("es-MX")} ·{" "}
+                    {link.link_type === "open" ? "Reutilizable" : "Único"} ·{" "}
                     {link.status}
                   </p>
                 </div>
-                <button type="button" className="ghost-button" onClick={() => navigator.clipboard.writeText(link.url)}>
+                <button
+                  type="button"
+                  className="ghost-button"
+                  onClick={() => navigator.clipboard.writeText(link.url)}
+                >
                   Copiar
                 </button>
               </div>
-              <a href={link.url} target="_blank" rel="noreferrer" className="inline-link">
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-link"
+              >
                 {link.url}
               </a>
             </article>

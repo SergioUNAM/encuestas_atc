@@ -5,7 +5,10 @@ type ApiOptions = RequestInit & {
   auth?: boolean;
 };
 
-export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  options: ApiOptions = {},
+): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("Content-Type", "application/json");
 
@@ -22,7 +25,9 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
   });
 
   if (!response.ok) {
-    const errorPayload = await response.json().catch(() => ({ detail: "Error inesperado" }));
+    const errorPayload = await response
+      .json()
+      .catch(() => ({ detail: "Error inesperado" }));
     throw new Error(errorPayload.detail ?? "Error inesperado");
   }
 

@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 
-import { useAuth } from "../features/auth/auth-context";
+import { useAuth } from "../features/auth/use-auth";
 
 const links = [
   { to: "/", label: "Tableros" },
@@ -28,7 +28,9 @@ export function AppShell() {
             <NavLink
               key={link.to}
               to={link.to}
-              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
               end={link.to === "/"}
             >
               {link.label}

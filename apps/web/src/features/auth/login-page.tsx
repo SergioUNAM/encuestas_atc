@@ -3,7 +3,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { useAuth } from "./auth-context";
+import { useAuth } from "./use-auth";
 
 const schema = z.object({
   email: z.string().email("Correo invalido"),
@@ -33,10 +33,17 @@ export function LoginPage() {
   const onSubmit = handleSubmit(async (values) => {
     try {
       await login(values.email, values.password);
-      const nextPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? "/";
+      const nextPath =
+        (location.state as { from?: { pathname?: string } } | null)?.from
+          ?.pathname ?? "/";
       navigate(nextPath, { replace: true });
     } catch (error) {
-      setError("root", { message: error instanceof Error ? error.message : "No fue posible iniciar sesión" });
+      setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "No fue posible iniciar sesión",
+      });
     }
   });
 
@@ -46,7 +53,8 @@ export function LoginPage() {
         <p className="eyebrow">ATC Ops</p>
         <h1>Encuestas y seguimiento del servicio en un solo lugar.</h1>
         <p>
-          Consulta versiones, comparte encuestas y revisa resultados por agente y por encuesta.
+          Consulta versiones, comparte encuestas y revisa resultados por agente
+          y por encuesta.
         </p>
       </section>
 
@@ -55,19 +63,37 @@ export function LoginPage() {
         <form onSubmit={onSubmit} className="stack">
           <label>
             Correo
-            <input {...register("email")} type="email" placeholder="admin@atc.example.com" />
-            {errors.email ? <span className="field-error">{errors.email.message}</span> : null}
+            <input
+              {...register("email")}
+              type="email"
+              placeholder="admin@atc.example.com"
+            />
+            {errors.email ? (
+              <span className="field-error">{errors.email.message}</span>
+            ) : null}
           </label>
 
           <label>
             Contraseña
-            <input {...register("password")} type="password" placeholder="Tu contraseña" />
-            {errors.password ? <span className="field-error">{errors.password.message}</span> : null}
+            <input
+              {...register("password")}
+              type="password"
+              placeholder="Tu contraseña"
+            />
+            {errors.password ? (
+              <span className="field-error">{errors.password.message}</span>
+            ) : null}
           </label>
 
-          {errors.root ? <p className="field-error">{errors.root.message}</p> : null}
+          {errors.root ? (
+            <p className="field-error">{errors.root.message}</p>
+          ) : null}
 
-          <button type="submit" className="primary-button" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Entrando..." : "Entrar"}
           </button>
         </form>

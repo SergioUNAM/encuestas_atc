@@ -1,19 +1,12 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 
-import { apiFetch } from "../../api/client";
-import type { PublicSurvey } from "../../api/types";
-
-type SurveyFormValues = {
-  respondent_name: string;
-  respondent_email: string;
-  answers: Record<string, string>;
-};
+import { usePublicSurvey, useSubmitPublicSurvey } from "./use-public-survey";
+import type { PublicSurveyFormValues } from "./public-survey-api";
 
 export function PublicSurveyPage() {
   const { token = "" } = useParams();
-  const { register, handleSubmit } = useForm<SurveyFormValues>({
+  const { register, handleSubmit } = useForm<PublicSurveyFormValues>({
     defaultValues: {
       respondent_name: "",
       respondent_email: "",
@@ -21,28 +14,8 @@ export function PublicSurveyPage() {
     },
   });
 
-  const surveyQuery = useQuery({
-    queryKey: ["public-survey", token],
-    queryFn: () => apiFetch<PublicSurvey>(`/public/surveys/${token}`, { auth: false }),
-  });
-
-  const submitMutation = useMutation({
-    mutationFn: async (values: SurveyFormValues) =>
-      apiFetch(`/public/surveys/${token}/responses`, {
-        method: "POST",
-        auth: false,
-        body: JSON.stringify({
-          respondent_name: values.respondent_name || null,
-          respondent_email: values.respondent_email || null,
-          answers: Object.entries(values.answers ?? {})
-            .filter(([, value]) => value !== "")
-            .map(([questionId, value]) => ({
-            question_id: questionId,
-            value: /^\d+(\.\d+)?$/.test(value) ? Number(value) : value,
-          })),
-        }),
-      }),
-  });
+  const surveyQuery = usePublicSurvey(token);
+  const submitMutation = useSubmitPublicSurvey(token);
 
   return (
     <div className="public-screen">
@@ -72,11 +45,18 @@ export function PublicSurveyPage() {
               <>
                 <label>
                   Nombre
-                  <input {...register("respondent_name")} placeholder="Opcional" />
+                  <input
+                    {...register("respondent_name")}
+                    placeholder="Opcional"
+                  />
                 </label>
                 <label>
                   Correo
-                  <input {...register("respondent_email")} type="email" placeholder="Opcional" />
+                  <input
+                    {...register("respondent_email")}
+                    type="email"
+                    placeholder="Opcional"
+                  />
                 </label>
               </>
             ) : null}
@@ -103,12 +83,20 @@ export function PublicSurveyPage() {
                     placeholder={`${question.min_value ?? 0} - ${question.max_value ?? 10}`}
                   />
                 )}
-                {question.helper_text ? <span className="muted">{question.helper_text}</span> : null}
+                {question.helper_text ? (
+                  <span className="muted">{question.helper_text}</span>
+                ) : null}
               </label>
             ))}
 
-            {submitMutation.error ? <p className="field-error">{submitMutation.error.message}</p> : null}
-            <button type="submit" className="primary-button" disabled={submitMutation.isPending}>
+            {submitMutation.error ? (
+              <p className="field-error">{submitMutation.error.message}</p>
+            ) : null}
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={submitMutation.isPending}
+            >
               {submitMutation.isPending ? "Enviando..." : "Enviar"}
             </button>
           </form>

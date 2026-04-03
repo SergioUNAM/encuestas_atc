@@ -16,8 +16,16 @@
   font-family: "Source Sans 3", sans-serif;
   color: var(--text);
   background:
-    radial-gradient(circle at top left, rgba(235, 94, 40, 0.15), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(102, 199, 165, 0.18), transparent 24%),
+    radial-gradient(
+      circle at top left,
+      rgba(235, 94, 40, 0.15),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(102, 199, 165, 0.18),
+      transparent 24%
+    ),
     var(--bg);
 }
 
@@ -57,6 +65,7 @@ a {
 
 #root {
   min-height: 100vh;
+  height: 100%;
 }
 
 h1,
@@ -73,7 +82,7 @@ p {
 .shell {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  min-height: 100vh;
+  height: 100vh;
 }
 
 .sidebar {
@@ -84,6 +93,7 @@ p {
   gap: 28px;
   background: linear-gradient(180deg, var(--bg-deep), #0d171d);
   color: #f7f5f0;
+  overflow-y: auto;
 }
 
 .nav {
@@ -92,11 +102,14 @@ p {
 }
 
 .nav-link {
+  display: block;
   padding: 14px 16px;
   border-radius: 16px;
   text-decoration: none;
   color: rgba(247, 245, 240, 0.76);
-  transition: 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .nav-link.active,
@@ -110,8 +123,20 @@ p {
   gap: 12px;
 }
 
+.sidebar .ghost-button {
+  border-color: rgba(247, 245, 240, 0.2);
+  color: rgba(247, 245, 240, 0.85);
+}
+
+.sidebar .ghost-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(247, 245, 240, 0.35);
+  color: #fff;
+}
+
 .content {
   padding: 28px;
+  overflow-y: auto;
 }
 
 .page,
@@ -155,6 +180,12 @@ p {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 16px;
+}
+
+@media (max-width: 1350px) {
+  .metric-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .survey-grid {
@@ -400,10 +431,19 @@ td {
 
   .shell {
     grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100vh;
   }
 
   .sidebar {
+    height: auto;
+    overflow-y: visible;
     padding-bottom: 18px;
+  }
+
+  .content {
+    height: auto;
+    overflow-y: visible;
   }
 }
 
@@ -425,5 +465,9 @@ td {
   .section-heading,
   .template-header {
     flex-direction: column;
+  }
+
+  .login-hero {
+    display: none;
   }
 }

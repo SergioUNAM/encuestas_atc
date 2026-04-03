@@ -1,76 +1,64 @@
 import { startTransition, useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 
-import { apiFetch } from "../../api/client";
-import type { DashboardPayload, Survey, SurveyTemplate } from "../../api/types";
-
-type Filters = {
-  startDate: string;
-  endDate: string;
-  surveyId: string;
-  templateId: string;
-};
+import {
+  type DashboardFilters,
+  deriveTemplatesForSurvey,
+  findFirstActiveSurvey,
+  useDashboard,
+  useSurveys,
+  useSurveyTemplates,
+} from "./use-dashboard";
 
 export function DashboardPage() {
-  const [filters, setFilters] = useState<Filters>({ startDate: "", endDate: "", surveyId: "", templateId: "" });
+  const [filters, setFilters] = useState<DashboardFilters>({
+    startDate: "",
+    endDate: "",
+    surveyId: "",
+    templateId: "",
+  });
 
-  const surveysQuery = useQuery({
-    queryKey: ["surveys"],
-    queryFn: () => apiFetch<Survey[]>("/surveys"),
-  });
-  const templatesQuery = useQuery({
-    queryKey: ["templates"],
-    queryFn: () => apiFetch<SurveyTemplate[]>("/survey-templates"),
-  });
+  const surveysQuery = useSurveys();
+  const templatesQuery = useSurveyTemplates();
+  const dashboardQuery = useDashboard(filters);
 
   useEffect(() => {
-    if (filters.surveyId || !surveysQuery.data?.length) {
-      return;
+    if (filters.surveyId || !surveysQuery.data?.length) return;
+    const first = findFirstActiveSurvey(surveysQuery.data);
+    if (first) {
+      setFilters((current) => ({
+        ...current,
+        surveyId: first.id,
+        templateId: first.latest_template_id ?? "",
+      }));
     }
-    const firstActiveSurvey = surveysQuery.data.find((survey) => survey.is_active) ?? surveysQuery.data[0];
-    setFilters((current) => ({
-      ...current,
-      surveyId: firstActiveSurvey.id,
-      templateId: firstActiveSurvey.latest_template_id ?? "",
-    }));
   }, [filters.surveyId, surveysQuery.data]);
 
   useEffect(() => {
-    if (!filters.surveyId || !templatesQuery.data?.length) {
-      return;
-    }
-    const surveyTemplates = templatesQuery.data
-      .filter((template) => template.survey_id === filters.surveyId)
-      .sort((left, right) => right.version - left.version);
-    if (!surveyTemplates.length) {
-      return;
-    }
-
-    const currentTemplateBelongsToSurvey = surveyTemplates.some((template) => template.id === filters.templateId);
-    if (!currentTemplateBelongsToSurvey) {
-      setFilters((current) => ({ ...current, templateId: surveyTemplates[0].id }));
+    if (!filters.surveyId || !templatesQuery.data?.length) return;
+    const surveyTemplates = deriveTemplatesForSurvey(
+      templatesQuery.data,
+      filters.surveyId,
+    );
+    if (!surveyTemplates.length) return;
+    const belongs = surveyTemplates.some((t) => t.id === filters.templateId);
+    if (!belongs) {
+      setFilters((current) => ({
+        ...current,
+        templateId: surveyTemplates[0].id,
+      }));
     }
   }, [filters.surveyId, filters.templateId, templatesQuery.data]);
 
-  const dashboardQuery = useQuery({
-    queryKey: ["dashboard", filters],
-    enabled: Boolean(filters.surveyId),
-    queryFn: () => {
-      const params = new URLSearchParams();
-      if (filters.startDate) params.set("start_date", filters.startDate);
-      if (filters.endDate) params.set("end_date", filters.endDate);
-      if (filters.surveyId) params.set("survey_id", filters.surveyId);
-      if (filters.templateId) params.set("template_id", filters.templateId);
-      const suffix = params.toString() ? `?${params.toString()}` : "";
-      return apiFetch<DashboardPayload>(`/dashboard${suffix}`);
-    },
-  });
-
-  const selectedSurvey = surveysQuery.data?.find((survey) => survey.id === filters.surveyId);
-  const surveyTemplates = (templatesQuery.data ?? [])
-    .filter((template) => template.survey_id === filters.surveyId)
-    .sort((left, right) => right.version - left.version);
-  const selectedTemplate = surveyTemplates.find((template) => template.id === filters.templateId);
+  const selectedSurvey = surveysQuery.data?.find(
+    (s) => s.id === filters.surveyId,
+  );
+  const surveyTemplates = deriveTemplatesForSurvey(
+    templatesQuery.data,
+    filters.surveyId,
+  );
+  const selectedTemplate = surveyTemplates.find(
+    (t) => t.id === filters.templateId,
+  );
   const summary = dashboardQuery.data?.summary;
   const agents = dashboardQuery.data?.agents ?? [];
   const questions = dashboardQuery.data?.questions ?? [];
@@ -80,7 +68,9 @@ export function DashboardPage() {
       <section className="page-header">
         <div>
           <p className="eyebrow">Tableros</p>
-          <h2>{selectedSurvey ? selectedSurvey.name : "Selecciona una encuesta"}</h2>
+          <h2>
+            {selectedSurvey ? selectedSurvey.name : "Selecciona una encuesta"}
+          </h2>
           <p className="muted">
             {selectedSurvey
               ? `Consulta resultados por encuesta.${selectedTemplate ? ` Versión ${selectedTemplate.version}.` : ""}`
@@ -95,7 +85,10 @@ export function DashboardPage() {
               value={filters.startDate}
               onChange={(event) =>
                 startTransition(() => {
-                  setFilters((current) => ({ ...current, startDate: event.target.value }));
+                  setFilters((current) => ({
+                    ...current,
+                    startDate: event.target.value,
+                  }));
                 })
               }
             />
@@ -107,7 +100,10 @@ export function DashboardPage() {
               value={filters.endDate}
               onChange={(event) =>
                 startTransition(() => {
-                  setFilters((current) => ({ ...current, endDate: event.target.value }));
+                  setFilters((current) => ({
+                    ...current,
+                    endDate: event.target.value,
+                  }));
                 })
               }
             />
@@ -118,7 +114,9 @@ export function DashboardPage() {
               value={filters.surveyId}
               onChange={(event) =>
                 startTransition(() => {
-                  const nextSurvey = surveysQuery.data?.find((survey) => survey.id === event.target.value);
+                  const nextSurvey = surveysQuery.data?.find(
+                    (survey) => survey.id === event.target.value,
+                  );
                   setFilters((current) => ({
                     ...current,
                     surveyId: event.target.value,
@@ -141,7 +139,10 @@ export function DashboardPage() {
               value={filters.templateId}
               onChange={(event) =>
                 startTransition(() => {
-                  setFilters((current) => ({ ...current, templateId: event.target.value }));
+                  setFilters((current) => ({
+                    ...current,
+                    templateId: event.target.value,
+                  }));
                 })
               }
             >
@@ -175,8 +176,10 @@ export function DashboardPage() {
             <p className="eyebrow">Encuesta</p>
             <strong>{survey.name}</strong>
             <p className="muted">
-              {survey.latest_version ? `Versión ${survey.latest_version}` : "Sin versiones"} ·{" "}
-              {survey.is_active ? "Activa" : "Inactiva"}
+              {survey.latest_version
+                ? `Versión ${survey.latest_version}`
+                : "Sin versiones"}{" "}
+              · {survey.is_active ? "Activa" : "Inactiva"}
             </p>
             <span className="badge">{survey.versions_count} versiones</span>
           </button>
@@ -209,7 +212,9 @@ export function DashboardPage() {
       <section className="panel">
         <div className="section-heading">
           <h3>Desempeño por agente</h3>
-          <p className="muted">Compara envío de encuestas y respuestas por agente.</p>
+          <p className="muted">
+            Compara envío de encuestas y respuestas por agente.
+          </p>
         </div>
 
         <div className="table-wrap">
@@ -239,7 +244,9 @@ export function DashboardPage() {
               ))}
               {!agents.length ? (
                 <tr>
-                  <td colSpan={7}>No hay datos para los filtros seleccionados.</td>
+                  <td colSpan={7}>
+                    No hay datos para los filtros seleccionados.
+                  </td>
                 </tr>
               ) : null}
             </tbody>
@@ -250,7 +257,9 @@ export function DashboardPage() {
       <section className="panel">
         <div className="section-heading">
           <h3>Resultados por pregunta</h3>
-          <p className="muted">Revisa calificaciones, opciones elegidas y comentarios.</p>
+          <p className="muted">
+            Revisa calificaciones, opciones elegidas y comentarios.
+          </p>
         </div>
 
         <div className="question-analytics-grid">
@@ -259,9 +268,7 @@ export function DashboardPage() {
               <div className="template-header">
                 <div>
                   <strong>{question.prompt}</strong>
-                  <p className="muted">
-                    {question.responses_count} respuestas
-                  </p>
+                  <p className="muted">{question.responses_count} respuestas</p>
                 </div>
                 {question.average_score !== null ? (
                   <span className="badge">
@@ -281,7 +288,10 @@ export function DashboardPage() {
                         </span>
                       </div>
                       <div className="answer-breakdown-bar">
-                        <div className="answer-breakdown-fill" style={{ width: `${item.percentage}%` }} />
+                        <div
+                          className="answer-breakdown-fill"
+                          style={{ width: `${item.percentage}%` }}
+                        />
                       </div>
                     </div>
                   ))}
@@ -292,7 +302,10 @@ export function DashboardPage() {
                 <div className="stack">
                   <strong>Comentarios recientes</strong>
                   {question.comments.map((comment, index) => (
-                    <p key={`${question.question_id}-${index}`} className="comment-chip">
+                    <p
+                      key={`${question.question_id}-${index}`}
+                      className="comment-chip"
+                    >
                       {comment}
                     </p>
                   ))}
@@ -304,7 +317,9 @@ export function DashboardPage() {
               ) : null}
             </article>
           ))}
-          {!questions.length ? <p>No hay resultados por pregunta para esta encuesta.</p> : null}
+          {!questions.length ? (
+            <p>No hay resultados por pregunta para esta encuesta.</p>
+          ) : null}
         </div>
       </section>
     </div>
