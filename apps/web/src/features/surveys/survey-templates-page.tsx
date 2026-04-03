@@ -45,12 +45,12 @@ const defaultQuestion = {
 const serviceQualityPreset: TemplateForm = {
   name: "Encuesta de calidad del servicio",
   description:
-    "Mide la experiencia después de la atención con CSAT, NPS y comentarios accionables.",
+    "Mide la experiencia despues de la atencion con CSAT, NPS y comentarios accionables.",
   is_active: true,
   version: 1,
   questions: [
     {
-      prompt: "¿Como calificas la atencion recibida?",
+      prompt: "Como calificas la atencion recibida?",
       helper_text: "1 es muy mala y 5 es excelente.",
       type: "scale",
       is_required: true,
@@ -61,7 +61,7 @@ const serviceQualityPreset: TemplateForm = {
       max_value: 5,
     },
     {
-      prompt: "¿Que tan probable es que recomiendes nuestro servicio?",
+      prompt: "Que tan probable es que recomiendes nuestro servicio?",
       helper_text: "Usa una escala de 0 a 10.",
       type: "nps",
       is_required: true,
@@ -72,8 +72,8 @@ const serviceQualityPreset: TemplateForm = {
       max_value: 10,
     },
     {
-      prompt: "¿Tu solicitud quedo resuelta?",
-      helper_text: "Ayuda a distinguir satisfacción y resolución.",
+      prompt: "Tu solicitud quedo resuelta?",
+      helper_text: "Ayuda a distinguir satisfaccion y resolucion.",
       type: "single_choice",
       is_required: true,
       is_active: true,
@@ -83,7 +83,7 @@ const serviceQualityPreset: TemplateForm = {
       max_value: null,
     },
     {
-      prompt: "¿Que podriamos mejorar?",
+      prompt: "Que podriamos mejorar?",
       helper_text: "Comentario opcional.",
       type: "text",
       is_required: false,
@@ -112,40 +112,40 @@ export function SurveyTemplatesPage() {
 
   const createTemplate = useMutation({
     mutationFn: async (values: TemplateForm) => {
-        const template = await apiFetch<SurveyTemplate>("/survey-templates", {
-          method: "POST",
-          body: JSON.stringify({
-            ...values,
-            description: values.description || null,
-            questions: values.questions.map((question, index) => ({
-              prompt: question.prompt,
-              helper_text: question.helper_text || null,
-              type: question.type,
-              is_required: question.is_required,
-              is_active: question.is_active,
-              display_order: index + 1,
-              options:
-                question.type === "single_choice"
-                  ? (question.optionsText
-                      ?.split(",")
-                      .map((option) => option.trim())
-                      .filter(Boolean) ?? [])
-                  : null,
-              min_value: question.type === "text" ? null : question.min_value,
-              max_value: question.type === "text" ? null : question.max_value,
-            })),
-          }),
-        });
+      const template = await apiFetch<SurveyTemplate>("/survey-templates", {
+        method: "POST",
+        body: JSON.stringify({
+          ...values,
+          description: values.description || null,
+          questions: values.questions.map((question, index) => ({
+            prompt: question.prompt,
+            helper_text: question.helper_text || null,
+            type: question.type,
+            is_required: question.is_required,
+            is_active: question.is_active,
+            display_order: index + 1,
+            options:
+              question.type === "single_choice"
+                ? (question.optionsText
+                    ?.split(",")
+                    .map((option) => option.trim())
+                    .filter(Boolean) ?? [])
+                : null,
+            min_value: question.type === "text" ? null : question.min_value,
+            max_value: question.type === "text" ? null : question.max_value,
+          })),
+        }),
+      });
 
-        const link = await apiFetch<SurveyLink>("/survey-links", {
-          method: "POST",
-          body: JSON.stringify({
-            template_id: template.id,
-            link_type: "open",
-          }),
-        });
+      const link = await apiFetch<SurveyLink>("/survey-links", {
+        method: "POST",
+        body: JSON.stringify({
+          template_id: template.id,
+          link_type: "open",
+        }),
+      });
 
-        return { template, link };
+      return { template, link };
     },
     onSuccess: ({ link }) => {
       void queryClient.invalidateQueries({ queryKey: ["templates"] });
@@ -204,7 +204,7 @@ export function SurveyTemplatesPage() {
         <div className="section-heading">
           <h2>Encuestas publicadas</h2>
           <p className="muted">
-            Consulta tus encuestas y copia su link público cuando lo necesites.
+            Consulta tus encuestas y copia su link publico cuando lo necesites.
           </p>
         </div>
 
@@ -224,7 +224,7 @@ export function SurveyTemplatesPage() {
                       <div>
                         <strong>{template.name}</strong>
                         <p className="muted">
-                          Versión {template.version} ·{" "}
+                          Publicacion {template.version} ·{" "}
                           {template.is_active ? "Activa" : "Inactiva"}
                         </p>
                       </div>
@@ -251,7 +251,7 @@ export function SurveyTemplatesPage() {
                         >
                           {createOpenLink.isPending
                             ? "Generando..."
-                            : "Generar link público"}
+                            : "Generar link publico"}
                         </button>
                       ) : null}
                       {openLink ? (
@@ -262,14 +262,14 @@ export function SurveyTemplatesPage() {
                             navigator.clipboard.writeText(openLink.url)
                           }
                         >
-                          Copiar enlace
+                          Copiar link
                         </button>
                       ) : null}
                     </div>
                     {openLink ? (
                       <div className="link-box">
                         <p className="muted">
-                          Link público disponible para esta encuesta
+                          Link publico disponible para esta encuesta
                         </p>
                         <a
                           href={openLink.url}
@@ -295,7 +295,7 @@ export function SurveyTemplatesPage() {
             </article>
           ))}
           {!templatesQuery.data?.length ? (
-            <p>Aún no hay encuestas registradas.</p>
+            <p>Aun no hay encuestas registradas.</p>
           ) : null}
         </div>
       </section>
@@ -304,7 +304,7 @@ export function SurveyTemplatesPage() {
         <div className="section-heading">
           <h2>Nueva encuesta</h2>
           <p className="muted">
-            Crea una encuesta y genera su link público en el mismo flujo.
+            Crea una encuesta y genera su link publico en el mismo flujo.
           </p>
         </div>
 
@@ -321,7 +321,7 @@ export function SurveyTemplatesPage() {
                   reset(serviceQualityPreset);
                 }}
               >
-                Usar versión sugerida
+                Usar encuesta sugerida
               </button>
               <button
                 type="button"
@@ -341,12 +341,12 @@ export function SurveyTemplatesPage() {
               </button>
             </div>
             <p className="muted">
-              La versión sugerida incluye una base lista para compartir de forma
-              masiva.
+              La encuesta sugerida incluye una base lista para compartir de
+              forma masiva.
             </p>
             {createdLink ? (
               <div className="link-box">
-                <p className="muted">Link público generado</p>
+                <p className="muted">Link publico generado</p>
                 <a
                   href={createdLink.url}
                   target="_blank"
@@ -370,7 +370,7 @@ export function SurveyTemplatesPage() {
               Nombre
               <input
                 {...register("name")}
-                placeholder="Encuesta después de la llamada"
+                placeholder="Encuesta despues de la llamada"
               />
               {errors.name ? (
                 <span className="field-error">{errors.name.message}</span>
@@ -378,11 +378,11 @@ export function SurveyTemplatesPage() {
             </label>
 
             <label>
-              Descripción
+              Descripcion
               <textarea
                 {...register("description")}
                 rows={3}
-                placeholder="Qué quieres medir con esta encuesta"
+                placeholder="Que quieres medir con esta encuesta"
               />
             </label>
 
@@ -418,7 +418,7 @@ export function SurveyTemplatesPage() {
                     Tipo
                     <select {...register(`questions.${index}.type`)}>
                       <option value="scale">Escala</option>
-                      <option value="single_choice">Opción única</option>
+                      <option value="single_choice">Opcion unica</option>
                       <option value="text">Texto</option>
                       <option value="nps">NPS</option>
                     </select>
@@ -446,7 +446,7 @@ export function SurveyTemplatesPage() {
                         />
                       </label>
                       <label>
-                        Máx.
+                        Max
                         <input
                           {...register(`questions.${index}.max_value`, {
                             valueAsNumber: true,

@@ -7,7 +7,7 @@ import { useAuth } from "./use-auth";
 
 const schema = z.object({
   email: z.string().email("Correo invalido"),
-  password: z.string().min(6, "Mínimo 6 caracteres"),
+  password: z.string().min(6, "Minimo 6 caracteres"),
 });
 
 type LoginForm = z.infer<typeof schema>;
@@ -42,7 +42,7 @@ export function LoginPage() {
         message:
           error instanceof Error
             ? error.message
-            : "No fue posible iniciar sesión",
+            : "No fue posible iniciar sesion",
       });
     }
   });
@@ -51,15 +51,15 @@ export function LoginPage() {
     <div className="login-screen">
       <section className="login-hero">
         <p className="eyebrow">Survey Builder</p>
-        <h1>Crea encuestas, compártelas por enlace y analiza las respuestas.</h1>
+        <h1>Crea encuestas, compartelas por enlace y analiza las respuestas.</h1>
         <p>
-          Diseña versiones, publica enlaces públicos y revisa resultados por
-          encuesta sin depender de flujos operativos.
+          Disena encuestas, genera publicaciones publicas y revisa resultados
+          sin depender de flujos operativos.
         </p>
       </section>
 
       <section className="panel auth-panel">
-        <h2>Iniciar sesión</h2>
+        <h2>Iniciar sesion</h2>
         <form onSubmit={onSubmit} className="stack">
           <label>
             Correo
@@ -74,11 +74,11 @@ export function LoginPage() {
           </label>
 
           <label>
-            Contraseña
+            Contrasena
             <input
               {...register("password")}
               type="password"
-              placeholder="Tu contraseña"
+              placeholder="Tu contrasena"
             />
             {errors.password ? (
               <span className="field-error">{errors.password.message}</span>

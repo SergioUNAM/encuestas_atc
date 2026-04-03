@@ -19,75 +19,74 @@
 | --- | --- | --- | --- | --- | --- |
 | Backend refactor tecnico pendiente | `apps/api/app/main.py`, `apps/api/app/api/`, `apps/api/app/services/`, `apps/api/app/domain/` | Separacion route/service, manejo de errores y enums de dominio | FastAPI, SQLAlchemy, schemas | Medio | Auditado |
 | Frontend refactor tecnico pendiente | `apps/web/src/features/`, `apps/web/src/api/`, `apps/web/package.json` | Separacion page/hook/api, UX publica y hooks de datos | React, react-query, react-hook-form | Medio | Auditado |
-| Dominio survey builder | `apps/api/app/models/`, `apps/api/app/schemas/`, `apps/api/app/services/`, `apps/web/src/api/types.ts`, `apps/web/src/features/` | Reducir el producto a encuestas, links publicos, respuestas y analitica | ORM, contratos API, UI | Alto | Pendiente |
-| Seeds, tests y documentacion | `apps/api/tests/`, `apps/api/scripts/`, `README.md`, `ARCHITECTURE.md` | Mantener consistencia del sistema tras el reenfoque | Backend y frontend | Alto | Pendiente |
+| Dominio survey builder | `apps/api/app/models/`, `apps/api/app/schemas/`, `apps/api/app/services/`, `apps/web/src/api/types.ts`, `apps/web/src/features/` | Reducir el producto a encuestas, links publicos, respuestas y analitica | ORM, contratos API, UI | Alto | Terminado |
+| UX de publicacion | `apps/web/src/features/dashboard/`, `apps/web/src/features/surveys/`, `apps/web/src/features/auth/`, `apps/web/src/components/` | Priorizar el lenguaje de encuesta y publicacion en el flujo principal | React, react-query, copy UI | Medio | En curso |
+| Seeds, tests y documentacion | `apps/api/tests/`, `apps/api/scripts/`, `README.md`, `ARCHITECTURE.md` | Mantener consistencia del sistema tras el reenfoque | Backend y frontend | Alto | En progreso |
 
 ## Orden propuesto
 1. Backend refactor tecnico pendiente - limpiar el trabajo ya hecho en services y manejo de errores para reducir ruido antes del cambio de dominio.
 2. Frontend refactor tecnico pendiente - consolidar hooks, clientes y tooling ya introducidos para dejar el arbol limpio.
 3. Dominio survey builder - eliminar o simplificar agente, supervisor y acoplamientos operativos.
-4. Seeds, tests y documentacion - alinear fixtures, seeds y docs al nuevo dominio.
+4. UX de publicacion - bajar el peso visual y conceptual de `version` para que el flujo principal sea crear encuesta y publicar link.
+5. Seeds, tests y documentacion - alinear fixtures, seeds y docs al nuevo dominio.
 
-## Modulo actual: Dominio survey builder
+## Modulo actual: UX de publicacion
 ### Auditoria
-- Hallazgo: el sistema sigue modelado alrededor de `admin`, `supervisor` y `agent`, con impacto directo en modelos, permisos, dashboard, seeds, respuestas y copy de UI.
-- Impacto: aunque la arquitectura ya esta separada por capas, el producto sigue respondiendo a una operacion de ATC y no a un survey builder enfocado.
-- Evidencia: referencias activas a `agent` y `supervisor` en `apps/api/app/models/user.py`, `apps/api/app/services/dashboard.py`, `apps/api/app/services/response.py`, `apps/api/app/services/survey_link.py`, `apps/api/tests/`, `apps/web/src/api/types.ts` y vistas de dashboard/respuestas.
+- Hallazgo: aunque el flujo principal ya crea una encuesta y genera un link publico, la UX visible sigue hablando de `versiones` en login, dashboard y selectores.
+- Impacto: el producto se percibe como una herramienta interna de configuracion en vez de un survey builder con encuestas publicadas y links compartibles.
+- Evidencia: copy visible en `apps/web/src/features/auth/login-page.tsx`, `apps/web/src/features/dashboard/dashboard-page.tsx`, `apps/web/src/features/surveys/survey-links-page.tsx` y `apps/web/src/features/surveys/survey-templates-page.tsx`.
 
 ### Plan propuesto
-- Objetivo del modulo: reducir el dominio a encuestas, enlaces publicos, respuestas y analitica, manteniendo puntos de extension futuros para CRM.
+- Objetivo del modulo: hacer que la UX hable primero de encuestas y publicaciones, dejando `version` como detalle secundario del backend.
 - Cambios:
-- redefinir el modelo funcional minimo del producto
-- eliminar dependencias de supervisor/agente en backend, tests y seeds
-- simplificar tipos, vistas y copy del frontend
-- actualizar documentacion para el nuevo alcance
+- ajustar copy y etiquetas del flujo de login, dashboard, encuestas y links
+- reflejar el hito en el seguimiento para dejar trazabilidad del reenfoque UX
 - Riesgos:
-- el dashboard y los seeds actuales pueden perder metricas o escenarios que dependian de jerarquia operativa
+- que el dashboard y la gestion de links sigan exponiendo `version` como concepto dominante si se omite algun punto visible
 - Validaciones:
-- `pytest apps/api/tests`
 - `npm.cmd --prefix apps/web run lint`
 - `npm.cmd --prefix apps/web run test`
+- `npm.cmd --prefix apps/web run build`
 - Criterios de aceptacion:
-- no quedan referencias activas a `agent` o `supervisor` en el flujo principal del producto
-- la aplicacion funciona como survey builder con links publicos y analitica
+- la UX visible prioriza encuesta + publicacion + link publico
+- `version` solo queda como dato secundario donde aporta contexto
 
 ### Aprobacion del usuario
 - Estado: Aprobado
-- Nota: el usuario autorizo iniciar el refactor y pidio limpiar primero el arbol con commits atomicos.
+- Nota: el usuario pidio continuar con el flujo principal de creacion de encuesta y link publico masivo.
 
 ### Implementacion
 - Cambios aplicados:
-- Se extrajeron hooks y API helpers por feature en frontend.
-- Se agrego tooling base de `eslint`, `prettier` y `vitest`.
-- Se mejoro la separacion entre auth context, hooks de dashboard, links y encuesta publica.
-- Se simplifico el producto a un flujo centrado en encuestas, links publicos, respuestas y analitica.
-- Se eliminaron seeds y fixtures de `supervisor` y `agent` del flujo principal.
-- Se sustituyo la analitica por agente por desglose de estados y tipos de enlace.
-- Se removio `supervisor_id` del modelo activo y se agrego una migracion para limpiar la jerarquia en base de datos.
+- Se reemplazo el lenguaje visible de `version` por `publicacion` en dashboard, selectores de links y tarjetas de encuestas.
+- Se ajusto el hero de login y la encuesta sugerida para reforzar el flujo de encuesta + publicacion + link publico.
+- Se actualizo el seguimiento para separar este hito UX del refactor de dominio ya consolidado.
 - Desviaciones frente al plan:
 - Ninguna
 
 ### Validacion
 - Automatizada:
+- `pytest apps/api/tests` -> 8 passed
 - `npm.cmd --prefix apps/web run lint` -> ok
 - `npm.cmd --prefix apps/web run test` -> 5 passed
 - `npm.cmd --prefix apps/web run build` -> ok
-- `pytest apps/api/tests` -> 7 passed
 - Manual sugerida:
-- Revisar que login, dashboard, creacion de links y encuesta publica sigan navegando bien tras el cambio estructural.
+- Validar visualmente que el dashboard, la creacion de encuestas y la gestion de links prioricen la idea de publicacion.
 - Pendiente:
-- crear el commit atomico del dominio survey builder
+- crear el commit atomico del hito de UX de publicacion
 
 ### Cierre del modulo
 - Estado: Listo para commit
-- Commit:
-- Siguiente paso: fijar en git la limpieza del dominio survey builder y luego revisar riesgos residuales.
+- Commit: propuesto `refactor(ux): prioritize survey publishing language`
+- Siguiente paso: fijar el hito en git y continuar con seeds y documentacion residual.
 
 ## Historial de hitos
 - 2026-04-03 - Backend refactor tecnico pendiente - En curso - Se creo archivo de seguimiento y se definio el primer hito.
 - 2026-04-03 - Backend refactor tecnico pendiente - Terminado - Commit `refactor(api): extract survey services and error handling` con `pytest apps/api/tests` en verde.
 - 2026-04-03 - Frontend refactor tecnico pendiente - Terminado - Commit `refactor(web): split feature data hooks and tooling` con lint y tests frontend en verde.
+- 2026-04-03 - Dominio survey builder - Terminado - Commit `refactor(domain): focus product on survey builder` con backend y frontend validados.
+- 2026-04-03 - Dominio survey builder - Terminado - Commit `feat(surveys): create public links during survey setup` para crear encuesta y publicar link en un solo flujo.
+- 2026-04-03 - UX de publicacion - Listo para commit - Copy y filtros alineados al lenguaje de encuesta + publicacion con validaciones en verde.
 
 ## Riesgos residuales
-- El dominio actual sigue anclado a roles operativos en modelos, servicios, seeds y UI.
-- Hay cambios locales previos no comiteados; cualquier refactor nuevo debe evitar mezclar responsabilidades.
+- Persisten nombres internos como `template` y `version` en contratos y modelos; por ahora son aceptables si no contaminan la UX principal.
+- Falta cerrar el alineamiento final de seeds y documentacion para que el mensaje del producto sea uniforme.

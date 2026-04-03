@@ -41,9 +41,10 @@ export function SurveyLinksPage() {
     <div className="page two-column">
       <section className="panel stack">
         <div className="section-heading">
-          <h2>Nuevo link público</h2>
+          <h2>Nuevo link publico</h2>
           <p className="muted">
-            Genera un link reutilizable para compartir tu encuesta de forma masiva.
+            Genera un link reutilizable para compartir tu encuesta de forma
+            masiva.
           </p>
         </div>
 
@@ -59,7 +60,7 @@ export function SurveyLinksPage() {
               <option value="">Selecciona</option>
               {templatesQuery.data?.map((template) => (
                 <option key={template.id} value={template.id}>
-                  {template.name} · Versión {template.version}
+                  {template.name} · Publicacion {template.version}
                 </option>
               ))}
             </select>
@@ -87,7 +88,7 @@ export function SurveyLinksPage() {
             className="primary-button"
             disabled={createLink.isPending}
           >
-            {createLink.isPending ? "Generando..." : "Generar link público"}
+            {createLink.isPending ? "Generando..." : "Generar link publico"}
           </button>
         </form>
       </section>
@@ -106,10 +107,10 @@ export function SurveyLinksPage() {
               <div className="template-header">
                 <div>
                   <strong>
-                    {link.interaction_reference || "Link público sin referencia"}
+                    {link.interaction_reference || "Link publico sin referencia"}
                   </strong>
                   <p className="muted">
-                    {new Date(link.created_at).toLocaleString("es-MX")} ·{" "}
+                    {new Date(link.created_at).toLocaleString("es-MX")} ·
                     Reutilizable · {link.status}
                   </p>
                 </div>
@@ -131,7 +132,7 @@ export function SurveyLinksPage() {
               </a>
             </article>
           ))}
-          {!linksQuery.data?.length ? <p>Aún no hay links creados.</p> : null}
+          {!linksQuery.data?.length ? <p>Aun no hay links creados.</p> : null}
         </div>
       </section>
     </div>

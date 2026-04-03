@@ -74,7 +74,7 @@ export function DashboardPage() {
           </h2>
           <p className="muted">
             {selectedSurvey
-              ? `Consulta resultados por encuesta.${selectedTemplate ? ` Versión ${selectedTemplate.version}.` : ""}`
+              ? `Consulta resultados por encuesta.${selectedTemplate ? ` Publicacion ${selectedTemplate.version}.` : ""}`
               : "Selecciona una encuesta para ver sus resultados."}
           </p>
         </div>
@@ -135,7 +135,7 @@ export function DashboardPage() {
             </select>
           </label>
           <label>
-            Versión
+            Publicacion
             <select
               value={filters.templateId}
               onChange={(event) =>
@@ -150,7 +150,7 @@ export function DashboardPage() {
               <option value="">Todas</option>
               {surveyTemplates.map((template) => (
                 <option key={template.id} value={template.id}>
-                  Versión {template.version}
+                  Publicacion {template.version}
                 </option>
               ))}
             </select>
@@ -178,11 +178,11 @@ export function DashboardPage() {
             <strong>{survey.name}</strong>
             <p className="muted">
               {survey.latest_version
-                ? `Versión ${survey.latest_version}`
-                : "Sin versiones"}{" "}
+                ? `Publicacion ${survey.latest_version}`
+                : "Sin publicaciones"}{" "}
               · {survey.is_active ? "Activa" : "Inactiva"}
             </p>
-            <span className="badge">{survey.versions_count} versiones</span>
+            <span className="badge">{survey.versions_count} publicaciones</span>
           </button>
         ))}
       </section>
@@ -214,7 +214,7 @@ export function DashboardPage() {
         <div className="section-heading">
           <h3>Estado de enlaces</h3>
           <p className="muted">
-            Revisa cuántos enlaces siguen pendientes, respondidos o expirados.
+            Revisa cuantos enlaces siguen pendientes, respondidos o expirados.
           </p>
         </div>
 
@@ -239,7 +239,7 @@ export function DashboardPage() {
                 </div>
               ))
             ) : (
-              <p className="muted">Todavía no hay enlaces para este filtro.</p>
+              <p className="muted">Todavia no hay enlaces para este filtro.</p>
             )}
           </article>
 
@@ -263,7 +263,7 @@ export function DashboardPage() {
                 </div>
               ))
             ) : (
-              <p className="muted">Todavía no hay tipos de enlace disponibles.</p>
+              <p className="muted">Todavia no hay tipos de enlace disponibles.</p>
             )}
           </article>
         </div>
@@ -328,7 +328,7 @@ export function DashboardPage() {
               ) : null}
 
               {!question.breakdown.length && !question.comments.length ? (
-                <p className="muted">Aún no hay datos para esta pregunta.</p>
+                <p className="muted">Aun no hay datos para esta pregunta.</p>
               ) : null}
             </article>
           ))}
