@@ -20,7 +20,7 @@
 | Backend refactor tecnico pendiente | `apps/api/app/main.py`, `apps/api/app/api/`, `apps/api/app/services/`, `apps/api/app/domain/` | Separacion route/service, manejo de errores y enums de dominio | FastAPI, SQLAlchemy, schemas | Medio | Auditado |
 | Frontend refactor tecnico pendiente | `apps/web/src/features/`, `apps/web/src/api/`, `apps/web/package.json` | Separacion page/hook/api, UX publica y hooks de datos | React, react-query, react-hook-form | Medio | Auditado |
 | Dominio survey builder | `apps/api/app/models/`, `apps/api/app/schemas/`, `apps/api/app/services/`, `apps/web/src/api/types.ts`, `apps/web/src/features/` | Reducir el producto a encuestas, links publicos, respuestas y analitica | ORM, contratos API, UI | Alto | Terminado |
-| UX de publicacion | `apps/web/src/features/dashboard/`, `apps/web/src/features/surveys/`, `apps/web/src/features/auth/`, `apps/web/src/components/` | Priorizar el lenguaje de encuesta y publicacion en el flujo principal | React, react-query, copy UI | Medio | En curso |
+| UX de publicacion | `apps/web/src/features/dashboard/`, `apps/web/src/features/surveys/`, `apps/web/src/features/auth/`, `apps/web/src/components/` | Priorizar el lenguaje de encuesta y publicacion en el flujo principal | React, react-query, copy UI | Medio | Terminado |
 | Seeds, tests y documentacion | `apps/api/tests/`, `apps/api/scripts/`, `README.md`, `ARCHITECTURE.md` | Mantener consistencia del sistema tras el reenfoque | Backend y frontend | Alto | En progreso |
 
 ## Orden propuesto
@@ -72,12 +72,12 @@
 - Manual sugerida:
 - Validar visualmente que el dashboard, la creacion de encuestas y la gestion de links prioricen la idea de publicacion.
 - Pendiente:
-- crear el commit atomico del hito de UX de publicacion
+- continuar con seeds y documentacion residual del survey builder
 
 ### Cierre del modulo
-- Estado: Listo para commit
-- Commit: propuesto `refactor(ux): prioritize survey publishing language`
-- Siguiente paso: fijar el hito en git y continuar con seeds y documentacion residual.
+- Estado: Terminado
+- Commit: `9d5cfe1` - `refactor(ux): prioritize survey publishing language`
+- Siguiente paso: continuar con seeds y documentacion residual.
 
 ## Historial de hitos
 - 2026-04-03 - Backend refactor tecnico pendiente - En curso - Se creo archivo de seguimiento y se definio el primer hito.
@@ -85,7 +85,7 @@
 - 2026-04-03 - Frontend refactor tecnico pendiente - Terminado - Commit `refactor(web): split feature data hooks and tooling` con lint y tests frontend en verde.
 - 2026-04-03 - Dominio survey builder - Terminado - Commit `refactor(domain): focus product on survey builder` con backend y frontend validados.
 - 2026-04-03 - Dominio survey builder - Terminado - Commit `feat(surveys): create public links during survey setup` para crear encuesta y publicar link en un solo flujo.
-- 2026-04-03 - UX de publicacion - Listo para commit - Copy y filtros alineados al lenguaje de encuesta + publicacion con validaciones en verde.
+- 2026-04-03 - UX de publicacion - Terminado - Commit `9d5cfe1` con copy y filtros alineados al lenguaje de encuesta + publicacion.
 
 ## Riesgos residuales
 - Persisten nombres internos como `template` y `version` en contratos y modelos; por ahora son aceptables si no contaminan la UX principal.
