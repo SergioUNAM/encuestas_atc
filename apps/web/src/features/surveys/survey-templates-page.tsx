@@ -141,6 +141,7 @@ function getLinkState(
 
   if (link.expires_at) {
     const expiresAt = new Date(link.expires_at);
+    const msUntilExpiration = expiresAt.getTime() - Date.now();
     if (expiresAt.getTime() <= Date.now()) {
       return {
         label: "Expirado",
@@ -149,10 +150,18 @@ function getLinkState(
       };
     }
 
+    if (msUntilExpiration <= 48 * 60 * 60 * 1000) {
+      return {
+        label: "Cierra pronto",
+        detail: `Disponible hasta el ${formatDateTimeLabel(link.expires_at)}.`,
+        tone: "warning",
+      };
+    }
+
     return {
       label: "Disponible",
       detail: `Disponible hasta el ${formatDateTimeLabel(link.expires_at)}.`,
-      tone: "warning",
+      tone: "success",
     };
   }
 
