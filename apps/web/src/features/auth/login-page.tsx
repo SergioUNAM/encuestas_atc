@@ -25,7 +25,7 @@ export function LoginPage() {
   } = useForm<LoginForm>({
     resolver: zodResolver(schema),
     defaultValues: {
-      email: "admin@atc.example.com",
+      email: "admin@surveybuilder.example.com",
       password: "Admin123!",
     },
   });
@@ -66,7 +66,7 @@ export function LoginPage() {
             <input
               {...register("email")}
               type="email"
-              placeholder="admin@atc.example.com"
+              placeholder="admin@surveybuilder.example.com"
             />
             {errors.email ? (
               <span className="field-error">{errors.email.message}</span>

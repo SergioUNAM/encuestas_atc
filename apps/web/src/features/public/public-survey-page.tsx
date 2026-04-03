@@ -20,13 +20,13 @@ export function PublicSurveyPage() {
   return (
     <div className="public-screen">
       <section className="panel public-panel">
-        <p className="eyebrow">Encuesta ATC</p>
+        <p className="eyebrow">Survey Builder</p>
         <h1>{surveyQuery.data?.template_name ?? "Cargando..."}</h1>
         <p className="muted">{surveyQuery.data?.template_description}</p>
         <p className="muted">
           {surveyQuery.data?.link_type === "open"
-            ? "Comparte tu experiencia con el servicio recibido."
-            : `Encuesta enviada a ${surveyQuery.data?.customer_name ?? "tu atención reciente"}.`}
+            ? "Comparte tu experiencia con la encuesta recibida."
+            : `Invitacion enviada a ${surveyQuery.data?.recipient_name ?? "tu interaccion reciente"}.`}
         </p>
 
         {submitMutation.isSuccess ? (
@@ -45,10 +45,7 @@ export function PublicSurveyPage() {
               <>
                 <label>
                   Nombre
-                  <input
-                    {...register("respondent_name")}
-                    placeholder="Opcional"
-                  />
+                  <input {...register("respondent_name")} placeholder="Opcional" />
                 </label>
                 <label>
                   Correo

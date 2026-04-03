@@ -72,7 +72,7 @@ def get_public_survey(db: Session, token: str) -> PublicSurveyRead:
         if q.is_active
     ]
     return PublicSurveyRead(
-        customer_name=link.customer.full_name if link.customer else None,
+        recipient_name=link.customer.full_name if link.customer else None,
         link_type=link.link_type,
         template_name=link.template.name,
         template_description=link.template.description,

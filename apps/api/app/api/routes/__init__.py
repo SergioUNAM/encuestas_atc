@@ -1,6 +1,5 @@
 __all__ = [
     "auth",
-    "customers",
     "dashboard",
     "public_surveys",
     "responses",

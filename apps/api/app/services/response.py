@@ -30,6 +30,7 @@ def list_responses(
                 SurveyLink.interaction_reference.ilike(f"%{search}%"),
                 SurveyTemplate.name.ilike(f"%{search}%"),
                 Customer.full_name.ilike(f"%{search}%"),
+                SurveyResponse.response_metadata["respondent_name"].as_string().ilike(f"%{search}%"),
             )
         )
 
@@ -40,7 +41,7 @@ def list_responses(
             submitted_at=row.submitted_at,
             csat_score=row.csat_score,
             nps_score=row.nps_score,
-            customer_name=(
+            respondent_name=(
                 row.customer.full_name
                 if row.customer
                 else row.response_metadata.get("respondent_name") or "Respuesta publica"

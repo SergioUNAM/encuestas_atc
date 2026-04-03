@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.error_handlers import register_exception_handlers
-from app.api.routes import auth, customers, dashboard, public_surveys, responses, survey_links, survey_templates, surveys
+from app.api.routes import auth, dashboard, public_surveys, responses, survey_links, survey_templates, surveys
 from app.core.config import settings
 
 
@@ -20,7 +20,6 @@ app.add_middleware(
 
 api_prefix = "/api/v1"
 app.include_router(auth.router, prefix=api_prefix)
-app.include_router(customers.router, prefix=api_prefix)
 app.include_router(surveys.router, prefix=api_prefix)
 app.include_router(survey_templates.router, prefix=api_prefix)
 app.include_router(survey_links.router, prefix=api_prefix)

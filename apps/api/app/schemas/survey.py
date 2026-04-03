@@ -146,7 +146,7 @@ class PublicSurveyQuestion(BaseModel):
 
 
 class PublicSurveyRead(BaseModel):
-    customer_name: str | None = None
+    recipient_name: str | None = None
     link_type: SurveyLinkType
     template_name: str
     template_description: str | None = None
@@ -164,7 +164,7 @@ class SurveyResponseRead(BaseModel):
     submitted_at: datetime
     csat_score: float | None
     nps_score: float | None
-    customer_name: str
+    respondent_name: str
     link_type: SurveyLinkType
     template_name: str
     interaction_reference: str | None

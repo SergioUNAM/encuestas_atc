@@ -11,13 +11,11 @@ from sqlalchemy import delete, select
 from app.core.config import settings
 from app.core.security import get_password_hash
 from app.db.session import SessionLocal
-from app.models.customer import Customer
 from app.models.survey import (
-    Survey,
     QuestionType,
+    Survey,
     SurveyAnswer,
     SurveyLink,
-    SurveyLinkStatus,
     SurveyLinkType,
     SurveyQuestion,
     SurveyResponse,
@@ -25,9 +23,8 @@ from app.models.survey import (
 )
 from app.models.user import Role, User
 
-DEMO_TEMPLATE_NAME = "Encuesta de calidad del servicio Demo"
-DEMO_CUSTOMER_PREFIX = "demo-csat-"
-DEMO_SOURCE = "simulated_seed"
+DEMO_TEMPLATE_NAME = "Encuesta demo de experiencia de servicio"
+DEMO_SOURCE = "simulated_public_seed"
 
 
 @dataclass
@@ -37,10 +34,12 @@ class DemoUsers:
 
 
 def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Carga una base simulada de respuestas para probar analytics.")
+    parser = argparse.ArgumentParser(
+        description="Carga una base simulada de respuestas para probar analytics."
+    )
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--unique-links-per-creator", type=int, default=15)
-    parser.add_argument("--open-responses-per-creator", type=int, default=12)
+    parser.add_argument("--links-per-creator", type=int, default=2)
+    parser.add_argument("--responses-per-link", type=int, default=12)
     return parser.parse_args()
 
 
@@ -85,7 +84,7 @@ def _ensure_demo_users(db) -> DemoUsers:
 
     admin = _get_or_create_user(
         db,
-        email="admin.demo.analytics@atc.example.com",
+        email="admin.demo.analytics@surveybuilder.example.com",
         full_name="Admin Demo Analytics",
         password="Admin123!",
         role_id=admin_role.id,
@@ -93,21 +92,21 @@ def _ensure_demo_users(db) -> DemoUsers:
     creators = [
         _get_or_create_user(
             db,
-            email="creador.norte.demo@atc.example.com",
+            email="creador.norte.demo@surveybuilder.example.com",
             full_name="Creador Norte",
             password="Creator123!",
             role_id=creator_role.id,
         ),
         _get_or_create_user(
             db,
-            email="creador.centro.demo@atc.example.com",
+            email="creador.centro.demo@surveybuilder.example.com",
             full_name="Creador Centro",
             password="Creator123!",
             role_id=creator_role.id,
         ),
         _get_or_create_user(
             db,
-            email="creador.sur.demo@atc.example.com",
+            email="creador.sur.demo@surveybuilder.example.com",
             full_name="Creador Sur",
             password="Creator123!",
             role_id=creator_role.id,
@@ -118,13 +117,19 @@ def _ensure_demo_users(db) -> DemoUsers:
 
 
 def _reset_demo_dataset(db) -> None:
-    demo_template = db.scalar(select(SurveyTemplate).where(SurveyTemplate.name == DEMO_TEMPLATE_NAME))
+    demo_template = db.scalar(
+        select(SurveyTemplate).where(SurveyTemplate.name == DEMO_TEMPLATE_NAME)
+    )
     if not demo_template:
         return
     demo_survey = db.get(Survey, demo_template.survey_id)
 
-    demo_link_ids = db.scalars(select(SurveyLink.id).where(SurveyLink.template_id == demo_template.id)).all()
-    demo_response_ids = db.scalars(select(SurveyResponse.id).where(SurveyResponse.template_id == demo_template.id)).all()
+    demo_link_ids = db.scalars(
+        select(SurveyLink.id).where(SurveyLink.template_id == demo_template.id)
+    ).all()
+    demo_response_ids = db.scalars(
+        select(SurveyResponse.id).where(SurveyResponse.template_id == demo_template.id)
+    ).all()
 
     if demo_response_ids:
         db.execute(delete(SurveyAnswer).where(SurveyAnswer.response_id.in_(demo_response_ids)))
@@ -136,15 +141,14 @@ def _reset_demo_dataset(db) -> None:
     db.delete(demo_template)
     if demo_survey:
         db.delete(demo_survey)
-    db.execute(delete(Customer).where(Customer.external_ref.like(f"{DEMO_CUSTOMER_PREFIX}%")))
     db.flush()
 
 
 def _create_demo_template(db, admin_id: str) -> SurveyTemplate:
     survey = Survey(
-        code="service-quality-demo",
+        code="service-experience-demo",
         name=DEMO_TEMPLATE_NAME,
-        description="Dataset simulado para probar el tablero de calidad del servicio.",
+        description="Dataset simulado para probar el tablero de una encuesta publica.",
         category="service_quality",
         is_active=True,
         created_by_id=admin_id,
@@ -155,17 +159,17 @@ def _create_demo_template(db, admin_id: str) -> SurveyTemplate:
     template = SurveyTemplate(
         survey_id=survey.id,
         name=DEMO_TEMPLATE_NAME,
-        description="Dataset simulado para probar el tablero de calidad del servicio.",
+        description="Dataset simulado para probar respuestas masivas y analytics.",
         is_active=True,
         version=1,
         status="published",
-        scoring_config={"survey_code": "service_quality_demo"},
+        scoring_config={"survey_code": "service_experience_demo"},
         published_at=datetime.now(UTC),
         created_by_id=admin_id,
     )
     template.questions = [
         SurveyQuestion(
-            prompt="¿Cómo calificas la atención recibida?",
+            prompt="Como calificas la experiencia general?",
             helper_text="1 es muy mala y 5 excelente.",
             type=QuestionType.SCALE,
             is_required=True,
@@ -175,7 +179,7 @@ def _create_demo_template(db, admin_id: str) -> SurveyTemplate:
             max_value=5,
         ),
         SurveyQuestion(
-            prompt="¿Qué tan probable es que recomiendes nuestro servicio?",
+            prompt="Que tan probable es que recomiendes nuestro servicio?",
             helper_text="Usa una escala de 0 a 10.",
             type=QuestionType.NPS,
             is_required=True,
@@ -185,16 +189,16 @@ def _create_demo_template(db, admin_id: str) -> SurveyTemplate:
             max_value=10,
         ),
         SurveyQuestion(
-            prompt="¿Tu solicitud quedó resuelta?",
-            helper_text="Selecciona la opción que mejor describa tu caso.",
+            prompt="La solicitud quedo resuelta?",
+            helper_text="Selecciona la opcion que mejor describa tu caso.",
             type=QuestionType.SINGLE_CHOICE,
             is_required=True,
             is_active=True,
             display_order=3,
-            options=["Sí", "Parcialmente", "No"],
+            options=["Si", "Parcialmente", "No"],
         ),
         SurveyQuestion(
-            prompt="¿Qué podríamos mejorar?",
+            prompt="Que podriamos mejorar?",
             helper_text="Comentario opcional.",
             type=QuestionType.TEXT,
             is_required=False,
@@ -214,18 +218,18 @@ def _pick_csat(rng: random.Random) -> int:
 
 def _pick_resolution(csat: int, rng: random.Random) -> str:
     if csat >= 5:
-        pool = ["Sí"] * 9 + ["Parcialmente"]
+        pool = ["Si"] * 9 + ["Parcialmente"]
     elif csat == 4:
-        pool = ["Sí"] * 6 + ["Parcialmente"] * 3 + ["No"]
+        pool = ["Si"] * 6 + ["Parcialmente"] * 3 + ["No"]
     elif csat == 3:
-        pool = ["Sí"] * 2 + ["Parcialmente"] * 5 + ["No"] * 3
+        pool = ["Si"] * 2 + ["Parcialmente"] * 5 + ["No"] * 3
     else:
         pool = ["Parcialmente"] * 3 + ["No"] * 7
     return rng.choice(pool)
 
 
 def _pick_nps(csat: int, resolution: str, rng: random.Random) -> int:
-    if csat == 5 and resolution == "Sí":
+    if csat == 5 and resolution == "Si":
         return rng.randint(9, 10)
     if csat >= 4 and resolution != "No":
         return rng.randint(7, 10)
@@ -236,21 +240,21 @@ def _pick_nps(csat: int, resolution: str, rng: random.Random) -> int:
 
 def _build_comment(csat: int, resolution: str, rng: random.Random) -> str | None:
     positives = [
-        "La atención fue rápida y clara.",
+        "La experiencia fue rapida y clara.",
         "Me ayudaron de forma amable y resolvieron mi caso.",
-        "El proceso fue sencillo y quedé satisfecho.",
-        "Recibí seguimiento oportuno y buen trato.",
+        "El proceso fue sencillo y quede satisfecho.",
+        "Recibi seguimiento oportuno y buen trato.",
     ]
     neutrals = [
-        "La atención fue correcta, aunque tomó más tiempo del esperado.",
-        "Me faltó un poco más de claridad en la explicación.",
-        "El caso avanzó, pero todavía hay margen de mejora.",
+        "La experiencia fue correcta, aunque tomo mas tiempo del esperado.",
+        "Me falto un poco mas de claridad en la explicacion.",
+        "El caso avanzo, pero todavia hay margen de mejora.",
     ]
     negatives = [
-        "Tuve que repetir la información varias veces.",
-        "No quedó claro el siguiente paso y sigo con dudas.",
-        "La solicitud no se resolvió en el primer contacto.",
-        "Esperaba una respuesta más rápida y precisa.",
+        "Tuve que repetir la informacion varias veces.",
+        "No quedo claro el siguiente paso y sigo con dudas.",
+        "La solicitud no se resolvio en el primer contacto.",
+        "Esperaba una respuesta mas rapida y precisa.",
     ]
 
     if csat >= 4 and rng.random() < 0.45:
@@ -264,7 +268,11 @@ def _build_comment(csat: int, resolution: str, rng: random.Random) -> str | None
 
 def _random_timestamp(rng: random.Random, days_back: int) -> datetime:
     now = datetime.now(UTC)
-    delta = timedelta(days=rng.randint(0, days_back), hours=rng.randint(0, 23), minutes=rng.randint(0, 59))
+    delta = timedelta(
+        days=rng.randint(0, days_back),
+        hours=rng.randint(0, 23),
+        minutes=rng.randint(0, 59),
+    )
     return now - delta
 
 
@@ -284,18 +292,6 @@ def _bounded_future_timestamp(
     return candidate if candidate <= now else now - timedelta(minutes=rng.randint(5, 180))
 
 
-def _create_unique_customer(db, index: int) -> Customer:
-    customer = Customer(
-        full_name=f"Cliente Demo {index:03d}",
-        email=f"cliente.demo.{index:03d}@example.com",
-        phone=f"+5255000{index:04d}",
-        external_ref=f"{DEMO_CUSTOMER_PREFIX}{index:03d}",
-    )
-    db.add(customer)
-    db.flush()
-    return customer
-
-
 def _create_response(
     db,
     *,
@@ -306,13 +302,13 @@ def _create_response(
     nps: int,
     resolution: str,
     comment: str | None,
-    respondent_name: str | None = None,
-    respondent_email: str | None = None,
+    respondent_name: str,
+    respondent_email: str,
 ) -> SurveyResponse:
     response = SurveyResponse(
         survey_link_id=link.id,
         template_id=template.id,
-        customer_id=link.customer_id,
+        customer_id=None,
         submitted_at=submitted_at,
         csat_score=100.0 if csat >= 4 else 0.0,
         nps_score=float(nps),
@@ -334,15 +330,14 @@ def _create_response(
         elif question.type == QuestionType.SINGLE_CHOICE:
             value = {"option": resolution}
         else:
-            text = comment or ""
-            value = {"text": text}
+            value = {"text": comment or ""}
 
         db.add(SurveyAnswer(response_id=response.id, question_id=question.id, value=value))
 
     return response
 
 
-def seed_demo_data(seed: int, unique_links_per_creator: int, open_responses_per_creator: int) -> dict[str, int | str]:
+def seed_demo_data(seed: int, links_per_creator: int, responses_per_link: int) -> dict[str, int | str]:
     rng = random.Random(seed)
     db = SessionLocal()
     try:
@@ -350,105 +345,60 @@ def seed_demo_data(seed: int, unique_links_per_creator: int, open_responses_per_
         _reset_demo_dataset(db)
         template = _create_demo_template(db, demo_users.admin.id)
 
-        unique_links_count = 0
-        open_links_count = 0
+        public_links_count = 0
         responses_count = 0
-        customers_count = 0
         latest_open_url = ""
 
-        customer_index = 1
         for creator_index, creator in enumerate(demo_users.creators, start=1):
-            open_link_created_at = _random_timestamp(rng, 35)
-            open_link = SurveyLink(
-                token=secrets.token_urlsafe(24),
-                template_id=template.id,
-                created_by_id=creator.id,
-                link_type=SurveyLinkType.OPEN,
-                interaction_reference=f"CSAT-DEMO-CANAL-{creator_index}",
-                created_at=open_link_created_at,
-            )
-            db.add(open_link)
-            db.flush()
-            open_links_count += 1
-            latest_open_url = f"{settings.frontend_url}/public/surveys/{open_link.token}"
-
-            for response_index in range(open_responses_per_creator):
-                csat = _pick_csat(rng)
-                resolution = _pick_resolution(csat, rng)
-                nps = _pick_nps(csat, resolution, rng)
-                comment = _build_comment(csat, resolution, rng)
-                submitted_at = _bounded_future_timestamp(
-                    open_link_created_at,
-                    rng,
-                    max_days_forward=30,
-                    max_hours_forward=10,
-                )
-                _create_response(
-                    db,
-                    link=open_link,
-                    template=template,
-                    submitted_at=submitted_at,
-                    csat=csat,
-                    nps=nps,
-                    resolution=resolution,
-                    comment=comment,
-                    respondent_name=f"Respondente Demo {creator_index}-{response_index + 1:02d}",
-                    respondent_email=f"respondente.demo.{creator_index}.{response_index + 1:02d}@example.com",
-                )
-                responses_count += 1
-
-            for _ in range(unique_links_per_creator):
-                customer = _create_unique_customer(db, customer_index)
-                customer_index += 1
-                customers_count += 1
-
-                link_created_at = _random_timestamp(rng, 30)
-                unique_link = SurveyLink(
+            for link_index in range(links_per_creator):
+                link_created_at = _random_timestamp(rng, 35)
+                open_link = SurveyLink(
                     token=secrets.token_urlsafe(24),
                     template_id=template.id,
                     created_by_id=creator.id,
-                    customer_id=customer.id,
-                    link_type=SurveyLinkType.UNIQUE,
-                    interaction_reference=f"CASO-DEMO-{creator_index}-{customer_index:03d}",
+                    link_type=SurveyLinkType.OPEN,
+                    interaction_reference=f"PUBLICA-DEMO-{creator_index}-{link_index + 1:02d}",
                     created_at=link_created_at,
                 )
-                db.add(unique_link)
+                db.add(open_link)
                 db.flush()
-                unique_links_count += 1
+                public_links_count += 1
+                latest_open_url = f"{settings.frontend_url}/public/surveys/{open_link.token}"
 
-                should_respond = rng.random() < 0.68
-                if not should_respond:
-                    continue
-
-                csat = _pick_csat(rng)
-                resolution = _pick_resolution(csat, rng)
-                nps = _pick_nps(csat, resolution, rng)
-                comment = _build_comment(csat, resolution, rng)
-                submitted_at = _bounded_future_timestamp(
-                    link_created_at,
-                    rng,
-                    max_days_forward=3,
-                    max_hours_forward=23,
-                )
-                _create_response(
-                    db,
-                    link=unique_link,
-                    template=template,
-                    submitted_at=submitted_at,
-                    csat=csat,
-                    nps=nps,
-                    resolution=resolution,
-                    comment=comment,
-                )
-                unique_link.status = SurveyLinkStatus.RESPONDED
-                responses_count += 1
+                for response_index in range(responses_per_link):
+                    csat = _pick_csat(rng)
+                    resolution = _pick_resolution(csat, rng)
+                    nps = _pick_nps(csat, resolution, rng)
+                    comment = _build_comment(csat, resolution, rng)
+                    submitted_at = _bounded_future_timestamp(
+                        link_created_at,
+                        rng,
+                        max_days_forward=30,
+                        max_hours_forward=10,
+                    )
+                    _create_response(
+                        db,
+                        link=open_link,
+                        template=template,
+                        submitted_at=submitted_at,
+                        csat=csat,
+                        nps=nps,
+                        resolution=resolution,
+                        comment=comment,
+                        respondent_name=(
+                            f"Respondente Demo {creator_index}-{link_index + 1:02d}-{response_index + 1:02d}"
+                        ),
+                        respondent_email=(
+                            f"respondente.demo.{creator_index}.{link_index + 1:02d}.{response_index + 1:02d}"
+                            "@example.com"
+                        ),
+                    )
+                    responses_count += 1
 
         db.commit()
         return {
             "template_name": template.name,
-            "unique_links": unique_links_count,
-            "open_links": open_links_count,
-            "customers": customers_count,
+            "public_links": public_links_count,
             "responses": responses_count,
             "open_link_url": latest_open_url,
         }
@@ -460,14 +410,12 @@ def main() -> None:
     args = _parse_args()
     result = seed_demo_data(
         seed=args.seed,
-        unique_links_per_creator=args.unique_links_per_creator,
-        open_responses_per_creator=args.open_responses_per_creator,
+        links_per_creator=args.links_per_creator,
+        responses_per_link=args.responses_per_link,
     )
     print("Seed completado")
     print(f"Encuesta: {result['template_name']}")
-    print(f"Links unicos: {result['unique_links']}")
-    print(f"Links reutilizables: {result['open_links']}")
-    print(f"Clientes demo: {result['customers']}")
+    print(f"Links publicos: {result['public_links']}")
     print(f"Respuestas creadas: {result['responses']}")
     print(f"Link de prueba: {result['open_link_url']}")
 

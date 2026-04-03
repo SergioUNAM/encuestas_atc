@@ -122,14 +122,14 @@ export type SurveyResponse = {
   submitted_at: string;
   csat_score: number | null;
   nps_score: number | null;
-  customer_name: string;
+  respondent_name: string;
   link_type: SurveyLinkType;
   template_name: string;
   interaction_reference: string | null;
 };
 
 export type PublicSurvey = {
-  customer_name: string | null;
+  recipient_name: string | null;
   link_type: SurveyLinkType;
   template_name: string;
   template_description: string | null;

@@ -24,14 +24,16 @@ export function SurveyResponsesPage() {
         <div className="section-heading">
           <div>
             <h2>Respuestas</h2>
-            <p className="muted">Busca por referencia, encuesta o cliente.</p>
+            <p className="muted">
+              Busca por referencia, encuesta o respondente.
+            </p>
           </div>
           <label className="search-box">
             Buscar
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Referencia, encuesta o cliente"
+              placeholder="Referencia, encuesta o respondente"
             />
           </label>
         </div>
@@ -55,9 +57,9 @@ export function SurveyResponsesPage() {
                   <td>
                     {new Date(response.submitted_at).toLocaleString("es-MX")}
                   </td>
-                  <td>{response.customer_name}</td>
+                  <td>{response.respondent_name}</td>
                   <td>
-                    {response.link_type === "open" ? "Reutilizable" : "Único"}
+                    {response.link_type === "open" ? "Reutilizable" : "Unico"}
                   </td>
                   <td>{response.template_name}</td>
                   <td>{response.interaction_reference ?? "-"}</td>

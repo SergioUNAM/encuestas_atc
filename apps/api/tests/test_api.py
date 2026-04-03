@@ -160,7 +160,7 @@ def test_open_link_allows_multiple_responses_without_customer(client: TestClient
 
     survey = client.get(f"/api/v1/public/surveys/{link.json()['token']}")
     assert survey.status_code == 200
-    assert survey.json()["customer_name"] is None
+    assert survey.json()["recipient_name"] is None
     assert survey.json()["link_type"] == "open"
 
     first_response = client.post(
@@ -199,7 +199,7 @@ def test_open_link_allows_multiple_responses_without_customer(client: TestClient
     responses = client.get("/api/v1/responses?search=CSAT-ABIERTO", headers=admin_headers)
     assert responses.status_code == 200
     assert len(responses.json()) == 2
-    assert responses.json()[0]["customer_name"] in {"Ana Cliente", "Luis Cliente"}
+    assert responses.json()[0]["respondent_name"] in {"Ana Cliente", "Luis Cliente"}
     assert responses.json()[0]["link_type"] == "open"
 
 
