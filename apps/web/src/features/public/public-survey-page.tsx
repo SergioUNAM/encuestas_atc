@@ -21,13 +21,13 @@ export function PublicSurveyPage() {
   return (
     <div className="public-screen">
       <section className="panel public-panel">
-        <p className="eyebrow">Survey Builder</p>
+        <p className="eyebrow">Encuesta</p>
         <h1>{surveyQuery.data?.template_name ?? "Cargando..."}</h1>
         <p className="muted">{surveyQuery.data?.template_description}</p>
         <p className="muted">
           {surveyQuery.data?.link_type === "open"
-            ? "Comparte tu experiencia con la encuesta recibida."
-            : `Invitacion enviada a ${surveyQuery.data?.recipient_name ?? "tu interaccion reciente"}.`}
+            ? "Responde esta encuesta. Si quieres, puedes dejar tus datos de contacto."
+            : "Responde esta encuesta. Te tomara solo unos minutos."}
         </p>
 
         {submitMutation.isSuccess ? (
@@ -103,7 +103,7 @@ export function PublicSurveyPage() {
               className="primary-button"
               disabled={submitMutation.isPending}
             >
-              {submitMutation.isPending ? "Enviando..." : "Enviar"}
+              {submitMutation.isPending ? "Enviando..." : "Enviar respuestas"}
             </button>
           </form>
         )}

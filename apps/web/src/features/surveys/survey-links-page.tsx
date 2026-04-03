@@ -16,6 +16,17 @@ const linkSchema = z.object({
 
 type LinkForm = z.infer<typeof linkSchema>;
 
+const statusLabels: Record<string, string> = {
+  pending: "Pendiente",
+  responded: "Respondido",
+  expired: "Expirado",
+};
+
+const linkTypeLabels: Record<string, string> = {
+  open: "Masivo",
+  unique: "Individual",
+};
+
 export function SurveyLinksPage() {
   const templatesQuery = useSurveyTemplates();
   const linksQuery = useSurveyLinks();
@@ -41,10 +52,9 @@ export function SurveyLinksPage() {
     <div className="page two-column">
       <section className="panel stack">
         <div className="section-heading">
-          <h2>Nuevo link publico</h2>
+          <h2>Generar enlace</h2>
           <p className="muted">
-            Genera un link reutilizable para compartir tu encuesta de forma
-            masiva.
+            Crea un enlace para compartir tu encuesta.
           </p>
         </div>
 
@@ -60,7 +70,7 @@ export function SurveyLinksPage() {
               <option value="">Selecciona</option>
               {templatesQuery.data?.map((template) => (
                 <option key={template.id} value={template.id}>
-                  {template.name} · Publicacion {template.version}
+                  {template.name} - Version {template.version}
                 </option>
               ))}
             </select>
@@ -88,16 +98,17 @@ export function SurveyLinksPage() {
             className="primary-button"
             disabled={createLink.isPending}
           >
-            {createLink.isPending ? "Generando..." : "Generar link publico"}
+            {createLink.isPending ? "Generando..." : "Generar enlace"}
           </button>
         </form>
       </section>
 
       <section className="panel">
         <div className="section-heading">
-          <h2>Links recientes</h2>
+          <h2>Enlaces recientes</h2>
           <p className="muted">
-            Consulta los links creados y vuelve a copiarlos cuando lo necesites.
+            Consulta los enlaces creados y vuelve a copiarlos cuando lo
+            necesites.
           </p>
         </div>
 
@@ -107,11 +118,12 @@ export function SurveyLinksPage() {
               <div className="template-header">
                 <div>
                   <strong>
-                    {link.interaction_reference || "Link publico sin referencia"}
+                    {link.interaction_reference || "Enlace sin referencia"}
                   </strong>
                   <p className="muted">
-                    {new Date(link.created_at).toLocaleString("es-MX")} ·
-                    Reutilizable · {link.status}
+                    {new Date(link.created_at).toLocaleString("es-MX")} -{" "}
+                    {linkTypeLabels[link.link_type] ?? link.link_type} -{" "}
+                    {statusLabels[link.status] ?? link.status}
                   </p>
                 </div>
                 <button
@@ -132,7 +144,7 @@ export function SurveyLinksPage() {
               </a>
             </article>
           ))}
-          {!linksQuery.data?.length ? <p>Aun no hay links creados.</p> : null}
+          {!linksQuery.data?.length ? <p>Aun no hay enlaces creados.</p> : null}
         </div>
       </section>
     </div>

@@ -136,8 +136,9 @@ def test_public_survey_submission_and_metrics(client: TestClient):
     summary = dashboard.json()["summary"]
     assert summary["total_links"] == 1
     assert summary["total_responses"] == 1
-    assert summary["response_rate"] == 100.0
-    assert dashboard.json()["links_by_type"][0]["label"] == "Reutilizable"
+    assert "response_rate" not in summary
+    assert "links_by_type" not in dashboard.json()
+    assert "links_by_status" not in dashboard.json()
 
 
 def test_open_link_allows_multiple_responses_without_customer(client: TestClient):
@@ -195,7 +196,7 @@ def test_open_link_allows_multiple_responses_without_customer(client: TestClient
     summary = dashboard.json()["summary"]
     assert summary["total_links"] == 1
     assert summary["total_responses"] == 2
-    assert summary["response_rate"] == 100.0
+    assert "response_rate" not in summary
 
     responses = client.get("/api/v1/responses?search=CSAT-ABIERTO", headers=admin_headers)
     assert responses.status_code == 200

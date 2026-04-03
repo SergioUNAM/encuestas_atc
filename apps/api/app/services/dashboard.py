@@ -5,26 +5,14 @@ from datetime import datetime
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.domain.survey_enums import QuestionType, SurveyLinkStatus, SurveyLinkType
+from app.domain.survey_enums import QuestionType
 from app.models.survey import SurveyLink, SurveyResponse, SurveyTemplate
 from app.schemas.dashboard import (
-    DashboardBreakdownItem,
     DashboardPayload,
     DashboardSummary,
     QuestionAnalytics,
     QuestionBreakdownItem,
 )
-
-_STATUS_LABELS = {
-    SurveyLinkStatus.PENDING: "Pendiente",
-    SurveyLinkStatus.RESPONDED: "Respondido",
-    SurveyLinkStatus.EXPIRED: "Expirado",
-}
-
-_LINK_TYPE_LABELS = {
-    SurveyLinkType.UNIQUE: "Unico",
-    SurveyLinkType.OPEN: "Reutilizable",
-}
 
 
 def _build_link_filters(start_date: datetime | None, end_date: datetime | None) -> list:
@@ -34,47 +22,6 @@ def _build_link_filters(start_date: datetime | None, end_date: datetime | None) 
     if end_date:
         filters.append(SurveyLink.created_at <= end_date)
     return filters
-
-
-def _build_breakdown(rows, label_map: dict[str, str]) -> list[DashboardBreakdownItem]:
-    total = sum(int(row.count or 0) for row in rows)
-    return [
-        DashboardBreakdownItem(
-            label=label_map.get(row.key, row.key),
-            count=int(row.count or 0),
-            percentage=round(((row.count or 0) / total) * 100, 2) if total else 0.0,
-        )
-        for row in rows
-    ]
-
-
-def _build_link_breakdowns(
-    db: Session,
-    *,
-    link_filters: list,
-) -> tuple[list[DashboardBreakdownItem], list[DashboardBreakdownItem]]:
-    status_rows = db.execute(
-        select(
-            SurveyLink.status.label("key"),
-            func.count(SurveyLink.id).label("count"),
-        )
-        .where(*link_filters)
-        .group_by(SurveyLink.status)
-        .order_by(SurveyLink.status.asc())
-    ).all()
-    type_rows = db.execute(
-        select(
-            SurveyLink.link_type.label("key"),
-            func.count(SurveyLink.id).label("count"),
-        )
-        .where(*link_filters)
-        .group_by(SurveyLink.link_type)
-        .order_by(SurveyLink.link_type.asc())
-    ).all()
-    return (
-        _build_breakdown(status_rows, _STATUS_LABELS),
-        _build_breakdown(type_rows, _LINK_TYPE_LABELS),
-    )
 
 
 def _build_question_analytics(
@@ -219,7 +166,6 @@ def get_dashboard_metrics(
     response_row = db.execute(
         select(
             func.count(SurveyResponse.id).label("responses"),
-            func.count(func.distinct(SurveyResponse.survey_link_id)).label("responded_links"),
             func.coalesce(func.avg(SurveyResponse.csat_score), 0).label("avg_csat"),
             func.coalesce(
                 (
@@ -237,12 +183,8 @@ def get_dashboard_metrics(
         .where(*link_filters)
     ).one()
     total_responses = int(response_row.responses or 0)
-    responded_links = int(response_row.responded_links or 0)
     average_csat = float(response_row.avg_csat or 0)
     nps = float(response_row.nps or 0)
-    response_rate = round((responded_links / total_links) * 100, 2) if total_links else 0.0
-
-    links_by_status, links_by_type = _build_link_breakdowns(db, link_filters=link_filters)
     questions = _build_question_analytics(
         db,
         link_filters=link_filters,
@@ -254,11 +196,8 @@ def get_dashboard_metrics(
         summary=DashboardSummary(
             total_links=int(total_links),
             total_responses=total_responses,
-            response_rate=response_rate,
             average_csat=round(average_csat, 2),
             nps=round(nps, 2),
         ),
-        links_by_status=links_by_status,
-        links_by_type=links_by_type,
         questions=questions,
     )

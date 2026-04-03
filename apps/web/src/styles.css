@@ -158,12 +158,12 @@ p {
 }
 
 .panel {
-  padding: 24px;
+  padding: 34px 24px 24px;
   border-radius: 28px;
 }
 
 .subpanel {
-  padding: 18px;
+  padding: 22px 18px 18px;
   border-radius: 22px;
 }
 
@@ -174,6 +174,24 @@ p {
   justify-content: space-between;
   gap: 16px;
   align-items: start;
+}
+
+.page-header > :first-child,
+.section-heading > :first-child,
+.template-header > :first-child {
+  display: grid;
+  gap: 8px;
+}
+
+.section-heading {
+  margin-bottom: 10px;
+}
+
+.panel > .table-wrap,
+.panel > .survey-grid,
+.panel > .question-analytics-grid,
+.panel > .metric-grid {
+  margin-top: 4px;
 }
 
 .metric-grid {
@@ -452,7 +470,7 @@ td {
   .login-hero,
   .public-screen,
   .panel {
-    padding: 18px;
+    padding: 24px 18px 18px;
   }
 
   .metric-grid,

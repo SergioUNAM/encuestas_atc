@@ -86,20 +86,9 @@ export type DashboardPayload = {
   summary: {
     total_links: number;
     total_responses: number;
-    response_rate: number;
     average_csat: number;
     nps: number;
   };
-  links_by_status: {
-    label: string;
-    count: number;
-    percentage: number;
-  }[];
-  links_by_type: {
-    label: string;
-    count: number;
-    percentage: number;
-  }[];
   questions: {
     question_id: string;
     prompt: string;

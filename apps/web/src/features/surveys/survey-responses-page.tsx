@@ -25,7 +25,7 @@ export function SurveyResponsesPage() {
           <div>
             <h2>Respuestas</h2>
             <p className="muted">
-              Busca por referencia, encuesta, respondente o telefono.
+              Busca por referencia, encuesta, participante o telefono.
             </p>
           </div>
           <label className="search-box">
@@ -33,7 +33,7 @@ export function SurveyResponsesPage() {
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Referencia, encuesta, respondente o telefono"
+              placeholder="Referencia, encuesta, participante o telefono"
             />
           </label>
         </div>
@@ -43,7 +43,7 @@ export function SurveyResponsesPage() {
             <thead>
               <tr>
                 <th>Fecha</th>
-                <th>Respondente</th>
+                <th>Participante</th>
                 <th>Telefono</th>
                 <th>Tipo</th>
                 <th>Encuesta</th>
@@ -61,7 +61,7 @@ export function SurveyResponsesPage() {
                   <td>{response.respondent_name}</td>
                   <td>{response.respondent_phone ?? "-"}</td>
                   <td>
-                    {response.link_type === "open" ? "Reutilizable" : "Unico"}
+                    {response.link_type === "open" ? "Masivo" : "Individual"}
                   </td>
                   <td>{response.template_name}</td>
                   <td>{response.interaction_reference ?? "-"}</td>

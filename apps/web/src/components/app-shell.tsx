@@ -3,9 +3,9 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../features/auth/use-auth";
 
 const links = [
-  { to: "/", label: "Tableros" },
+  { to: "/", label: "Resultados" },
   { to: "/templates", label: "Encuestas" },
-  { to: "/links", label: "Links públicos" },
+  { to: "/links", label: "Enlaces" },
   { to: "/responses", label: "Respuestas" },
 ];
 
@@ -16,10 +16,10 @@ export function AppShell() {
     <div className="shell">
       <aside className="sidebar">
         <div>
-          <p className="eyebrow">Survey Builder</p>
+          <p className="eyebrow">Panel de encuestas</p>
           <h1>Encuestas</h1>
           <p className="muted">
-            Crea encuestas, comparte links públicos y revisa resultados.
+            Crea encuestas, comparte enlaces y revisa resultados.
           </p>
         </div>
 

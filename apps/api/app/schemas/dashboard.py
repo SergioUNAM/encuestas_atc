@@ -6,15 +6,8 @@ from pydantic import BaseModel
 class DashboardSummary(BaseModel):
     total_links: int
     total_responses: int
-    response_rate: float
     average_csat: float
     nps: float
-
-
-class DashboardBreakdownItem(BaseModel):
-    label: str
-    count: int
-    percentage: float
 
 
 class QuestionBreakdownItem(BaseModel):
@@ -37,6 +30,4 @@ class QuestionAnalytics(BaseModel):
 
 class DashboardPayload(BaseModel):
     summary: DashboardSummary
-    links_by_status: list[DashboardBreakdownItem]
-    links_by_type: list[DashboardBreakdownItem]
     questions: list[QuestionAnalytics]

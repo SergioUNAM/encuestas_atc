@@ -60,21 +60,24 @@ export function DashboardPage() {
     (t) => t.id === filters.templateId,
   );
   const summary = dashboardQuery.data?.summary;
-  const linksByStatus = dashboardQuery.data?.links_by_status ?? [];
-  const linksByType = dashboardQuery.data?.links_by_type ?? [];
   const questions = dashboardQuery.data?.questions ?? [];
+  const responsesPerLink = summary?.total_links
+    ? (summary.total_responses / summary.total_links).toFixed(2)
+    : "0";
 
   return (
     <div className="page">
       <section className="page-header">
         <div>
-          <p className="eyebrow">Tableros</p>
+          <p className="eyebrow">Resultados</p>
           <h2>
             {selectedSurvey ? selectedSurvey.name : "Selecciona una encuesta"}
           </h2>
           <p className="muted">
             {selectedSurvey
-              ? `Consulta resultados por encuesta.${selectedTemplate ? ` Publicacion ${selectedTemplate.version}.` : ""}`
+              ? selectedTemplate
+                ? `Consulta los resultados de esta encuesta. Version ${selectedTemplate.version}.`
+                : "Consulta los resultados de esta encuesta."
               : "Selecciona una encuesta para ver sus resultados."}
           </p>
         </div>
@@ -135,7 +138,7 @@ export function DashboardPage() {
             </select>
           </label>
           <label>
-            Publicacion
+            Version
             <select
               value={filters.templateId}
               onChange={(event) =>
@@ -150,7 +153,7 @@ export function DashboardPage() {
               <option value="">Todas</option>
               {surveyTemplates.map((template) => (
                 <option key={template.id} value={template.id}>
-                  Publicacion {template.version}
+                  Version {template.version}
                 </option>
               ))}
             </select>
@@ -178,18 +181,18 @@ export function DashboardPage() {
             <strong>{survey.name}</strong>
             <p className="muted">
               {survey.latest_version
-                ? `Publicacion ${survey.latest_version}`
-                : "Sin publicaciones"}{" "}
-              · {survey.is_active ? "Activa" : "Inactiva"}
+                ? `Version ${survey.latest_version}`
+                : "Sin versiones"}{" "}
+              - {survey.is_active ? "Activa" : "Inactiva"}
             </p>
-            <span className="badge">{survey.versions_count} publicaciones</span>
+            <span className="badge">{survey.versions_count} versiones</span>
           </button>
         ))}
       </section>
 
       <section className="metric-grid">
         <article className="panel metric-card">
-          <span>Enlaces enviados</span>
+          <span>Enlaces publicados</span>
           <strong>{summary?.total_links ?? 0}</strong>
         </article>
         <article className="panel metric-card">
@@ -197,8 +200,8 @@ export function DashboardPage() {
           <strong>{summary?.total_responses ?? 0}</strong>
         </article>
         <article className="panel metric-card">
-          <span>Tasa de respuesta</span>
-          <strong>{summary?.response_rate ?? 0}%</strong>
+          <span>Respuestas por enlace</span>
+          <strong>{responsesPerLink}</strong>
         </article>
         <article className="panel metric-card">
           <span>CSAT promedio</span>
@@ -208,65 +211,6 @@ export function DashboardPage() {
           <span>NPS</span>
           <strong>{summary?.nps ?? 0}</strong>
         </article>
-      </section>
-
-      <section className="panel">
-        <div className="section-heading">
-          <h3>Estado de enlaces</h3>
-          <p className="muted">
-            Revisa cuantos enlaces siguen pendientes, respondidos o expirados.
-          </p>
-        </div>
-
-        <div className="question-analytics-grid">
-          <article className="subpanel stack">
-            <strong>Por estado</strong>
-            {linksByStatus.length ? (
-              linksByStatus.map((item) => (
-                <div key={item.label} className="answer-breakdown-row">
-                  <div className="answer-breakdown-label">
-                    <span>{item.label}</span>
-                    <span className="muted">
-                      {item.count} · {item.percentage}%
-                    </span>
-                  </div>
-                  <div className="answer-breakdown-bar">
-                    <div
-                      className="answer-breakdown-fill"
-                      style={{ width: `${item.percentage}%` }}
-                    />
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="muted">Todavia no hay enlaces para este filtro.</p>
-            )}
-          </article>
-
-          <article className="subpanel stack">
-            <strong>Por tipo de enlace</strong>
-            {linksByType.length ? (
-              linksByType.map((item) => (
-                <div key={item.label} className="answer-breakdown-row">
-                  <div className="answer-breakdown-label">
-                    <span>{item.label}</span>
-                    <span className="muted">
-                      {item.count} · {item.percentage}%
-                    </span>
-                  </div>
-                  <div className="answer-breakdown-bar">
-                    <div
-                      className="answer-breakdown-fill"
-                      style={{ width: `${item.percentage}%` }}
-                    />
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="muted">Todavia no hay tipos de enlace disponibles.</p>
-            )}
-          </article>
-        </div>
       </section>
 
       <section className="panel">
@@ -299,7 +243,7 @@ export function DashboardPage() {
                       <div className="answer-breakdown-label">
                         <span>{item.label}</span>
                         <span className="muted">
-                          {item.count} · {item.percentage}%
+                          {item.count} - {item.percentage}%
                         </span>
                       </div>
                       <div className="answer-breakdown-bar">

@@ -45,7 +45,7 @@ const defaultQuestion = {
 const serviceQualityPreset: TemplateForm = {
   name: "Encuesta de calidad del servicio",
   description:
-    "Mide la experiencia despues de la atencion con CSAT, NPS y comentarios accionables.",
+    "Mide la experiencia despues de la atencion con CSAT, NPS y comentarios utiles.",
   is_active: true,
   version: 1,
   questions: [
@@ -202,9 +202,9 @@ export function SurveyTemplatesPage() {
     <div className="page two-column">
       <section className="panel">
         <div className="section-heading">
-          <h2>Encuestas publicadas</h2>
+          <h2>Encuestas disponibles</h2>
           <p className="muted">
-            Consulta tus encuestas y copia su link publico cuando lo necesites.
+            Consulta tus encuestas y copia su enlace cuando lo necesites.
           </p>
         </div>
 
@@ -224,7 +224,7 @@ export function SurveyTemplatesPage() {
                       <div>
                         <strong>{template.name}</strong>
                         <p className="muted">
-                          Publicacion {template.version} ·{" "}
+                          Version {template.version} -{" "}
                           {template.is_active ? "Activa" : "Inactiva"}
                         </p>
                       </div>
@@ -251,7 +251,7 @@ export function SurveyTemplatesPage() {
                         >
                           {createOpenLink.isPending
                             ? "Generando..."
-                            : "Generar link publico"}
+                            : "Generar enlace"}
                         </button>
                       ) : null}
                       {openLink ? (
@@ -269,7 +269,7 @@ export function SurveyTemplatesPage() {
                     {openLink ? (
                       <div className="link-box">
                         <p className="muted">
-                          Link publico disponible para esta encuesta
+                          Enlace disponible para compartir
                         </p>
                         <a
                           href={openLink.url}
@@ -286,7 +286,7 @@ export function SurveyTemplatesPage() {
               })()}
               {!template.is_active ? (
                 <p className="muted">
-                  Activa esta encuesta para publicar un link.
+                  Activa esta encuesta para generar un enlace.
                 </p>
               ) : null}
               {createOpenLink.error ? (
@@ -304,7 +304,7 @@ export function SurveyTemplatesPage() {
         <div className="section-heading">
           <h2>Nueva encuesta</h2>
           <p className="muted">
-            Crea una encuesta y genera su link publico en el mismo flujo.
+            Crea una encuesta y genera su enlace en el mismo flujo.
           </p>
         </div>
 
@@ -341,12 +341,11 @@ export function SurveyTemplatesPage() {
               </button>
             </div>
             <p className="muted">
-              La encuesta sugerida incluye una base lista para compartir de
-              forma masiva.
+              La encuesta sugerida ya incluye preguntas listas para compartir.
             </p>
             {createdLink ? (
               <div className="link-box">
-                <p className="muted">Link publico generado</p>
+                <p className="muted">Enlace generado</p>
                 <a
                   href={createdLink.url}
                   target="_blank"
@@ -370,7 +369,7 @@ export function SurveyTemplatesPage() {
               Nombre
               <input
                 {...register("name")}
-                placeholder="Encuesta despues de la llamada"
+                placeholder="Encuesta de satisfaccion del servicio"
               />
               {errors.name ? (
                 <span className="field-error">{errors.name.message}</span>
@@ -418,7 +417,7 @@ export function SurveyTemplatesPage() {
                     Tipo
                     <select {...register(`questions.${index}.type`)}>
                       <option value="scale">Escala</option>
-                      <option value="single_choice">Opcion unica</option>
+                      <option value="single_choice">Seleccion unica</option>
                       <option value="text">Texto</option>
                       <option value="nps">NPS</option>
                     </select>
@@ -489,7 +488,7 @@ export function SurveyTemplatesPage() {
             >
               {createTemplate.isPending
                 ? "Creando encuesta..."
-                : "Crear encuesta y generar link"}
+                : "Crear encuesta y generar enlace"}
             </button>
           </form>
         )}

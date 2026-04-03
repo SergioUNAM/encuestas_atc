@@ -50,11 +50,11 @@ export function LoginPage() {
   return (
     <div className="login-screen">
       <section className="login-hero">
-        <p className="eyebrow">Survey Builder</p>
-        <h1>Crea encuestas, compartelas por enlace y analiza las respuestas.</h1>
+        <p className="eyebrow">Panel de encuestas</p>
+        <h1>Crea encuestas, compartelas por enlace y revisa los resultados.</h1>
         <p>
-          Disena encuestas, genera publicaciones publicas y revisa resultados
-          sin depender de flujos operativos.
+          Disena encuestas, compartelas y consulta respuestas desde un solo
+          lugar.
         </p>
       </section>
 
