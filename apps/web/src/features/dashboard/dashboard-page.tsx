@@ -128,31 +128,6 @@ export function DashboardPage() {
             />
           </label>
           <label>
-            Encuesta
-            <select
-              value={filters.surveyId}
-              onChange={(event) =>
-                startTransition(() => {
-                  const nextSurvey = surveysQuery.data?.find(
-                    (survey) => survey.id === event.target.value,
-                  );
-                  setFilters((current) => ({
-                    ...current,
-                    surveyId: event.target.value,
-                    templateId: nextSurvey?.latest_template_id ?? "",
-                  }));
-                })
-              }
-            >
-              <option value="">Selecciona</option>
-              {surveysQuery.data?.map((survey) => (
-                <option key={survey.id} value={survey.id}>
-                  {survey.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
             Version
             <select
               value={filters.templateId}
@@ -174,35 +149,6 @@ export function DashboardPage() {
             </select>
           </label>
         </div>
-      </section>
-
-      <section className="survey-grid">
-        {surveysQuery.data?.map((survey) => (
-          <button
-            key={survey.id}
-            type="button"
-            className={`panel survey-card ${survey.id === filters.surveyId ? "selected" : ""}`}
-            onClick={() =>
-              startTransition(() => {
-                setFilters((current) => ({
-                  ...current,
-                  surveyId: survey.id,
-                  templateId: survey.latest_template_id ?? "",
-                }));
-              })
-            }
-          >
-            <p className="eyebrow">Encuesta</p>
-            <strong>{survey.name}</strong>
-            <p className="muted">
-              {survey.latest_version
-                ? `Version ${survey.latest_version}`
-                : "Sin versiones"}{" "}
-              - {survey.is_active ? "Activa" : "Inactiva"}
-            </p>
-            <span className="badge">{survey.versions_count} versiones</span>
-          </button>
-        ))}
       </section>
 
       <section className="metric-grid">
