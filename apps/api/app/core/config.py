@@ -13,10 +13,6 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5140"
     admin_email: str = "admin@atc.example.com"
     admin_password: str = "Admin123!"
-    default_supervisor_email: str = "supervisor@atc.example.com"
-    default_supervisor_password: str = "Supervisor123!"
-    default_agent_email: str = "agente@atc.example.com"
-    default_agent_password: str = "Agente123!"
 
     model_config = SettingsConfigDict(
         env_file=".env",

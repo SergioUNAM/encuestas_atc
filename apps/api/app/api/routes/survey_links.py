@@ -17,7 +17,7 @@ def get_links(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[SurveyLinkRead]:
-    return list_links(db, current_user)
+    return list_links(db)
 
 
 @router.post("", response_model=SurveyLinkRead, status_code=status.HTTP_201_CREATED)

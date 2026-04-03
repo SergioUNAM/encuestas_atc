@@ -11,16 +11,10 @@ class DashboardSummary(BaseModel):
     nps: float
 
 
-class AgentPerformance(BaseModel):
-    agent_id: str
-    agent_name: str
-    supervisor_id: str | None
-    supervisor_name: str | None
-    links_sent: int
-    responses_count: int
-    response_rate: float
-    average_csat: float
-    nps: float
+class DashboardBreakdownItem(BaseModel):
+    label: str
+    count: int
+    percentage: float
 
 
 class QuestionBreakdownItem(BaseModel):
@@ -43,5 +37,6 @@ class QuestionAnalytics(BaseModel):
 
 class DashboardPayload(BaseModel):
     summary: DashboardSummary
-    agents: list[AgentPerformance]
+    links_by_status: list[DashboardBreakdownItem]
+    links_by_type: list[DashboardBreakdownItem]
     questions: list[QuestionAnalytics]

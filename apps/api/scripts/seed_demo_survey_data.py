@@ -33,15 +33,14 @@ DEMO_SOURCE = "simulated_seed"
 @dataclass
 class DemoUsers:
     admin: User
-    supervisor: User
-    agents: list[User]
+    creators: list[User]
 
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Carga una base simulada de respuestas para probar analytics.")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--unique-links-per-agent", type=int, default=15)
-    parser.add_argument("--open-responses-per-agent", type=int, default=12)
+    parser.add_argument("--unique-links-per-creator", type=int, default=15)
+    parser.add_argument("--open-responses-per-creator", type=int, default=12)
     return parser.parse_args()
 
 
@@ -62,12 +61,9 @@ def _get_or_create_user(
     full_name: str,
     password: str,
     role_id: str,
-    supervisor_id: str | None = None,
 ) -> User:
     user = db.scalar(select(User).where(User.email == email))
     if user:
-        if user.supervisor_id != supervisor_id:
-            user.supervisor_id = supervisor_id
         if user.role_id != role_id:
             user.role_id = role_id
         return user
@@ -77,7 +73,6 @@ def _get_or_create_user(
         full_name=full_name,
         password_hash=get_password_hash(password),
         role_id=role_id,
-        supervisor_id=supervisor_id,
     )
     db.add(user)
     db.flush()
@@ -86,8 +81,7 @@ def _get_or_create_user(
 
 def _ensure_demo_users(db) -> DemoUsers:
     admin_role = _get_or_create_role(db, "admin", "Administrador")
-    supervisor_role = _get_or_create_role(db, "supervisor", "Supervisor")
-    agent_role = _get_or_create_role(db, "agent", "Agente")
+    creator_role = _get_or_create_role(db, "creator", "Creador")
 
     admin = _get_or_create_user(
         db,
@@ -96,42 +90,31 @@ def _ensure_demo_users(db) -> DemoUsers:
         password="Admin123!",
         role_id=admin_role.id,
     )
-    supervisor = _get_or_create_user(
-        db,
-        email="supervisor.demo.analytics@atc.example.com",
-        full_name="Supervisor Demo Analytics",
-        password="Supervisor123!",
-        role_id=supervisor_role.id,
-    )
-
-    agents = [
+    creators = [
         _get_or_create_user(
             db,
-            email="agente.norte.demo@atc.example.com",
-            full_name="Agente Norte",
-            password="Agente123!",
-            role_id=agent_role.id,
-            supervisor_id=supervisor.id,
+            email="creador.norte.demo@atc.example.com",
+            full_name="Creador Norte",
+            password="Creator123!",
+            role_id=creator_role.id,
         ),
         _get_or_create_user(
             db,
-            email="agente.centro.demo@atc.example.com",
-            full_name="Agente Centro",
-            password="Agente123!",
-            role_id=agent_role.id,
-            supervisor_id=supervisor.id,
+            email="creador.centro.demo@atc.example.com",
+            full_name="Creador Centro",
+            password="Creator123!",
+            role_id=creator_role.id,
         ),
         _get_or_create_user(
             db,
-            email="agente.sur.demo@atc.example.com",
-            full_name="Agente Sur",
-            password="Agente123!",
-            role_id=agent_role.id,
-            supervisor_id=supervisor.id,
+            email="creador.sur.demo@atc.example.com",
+            full_name="Creador Sur",
+            password="Creator123!",
+            role_id=creator_role.id,
         ),
     ]
     db.flush()
-    return DemoUsers(admin=admin, supervisor=supervisor, agents=agents)
+    return DemoUsers(admin=admin, creators=creators)
 
 
 def _reset_demo_dataset(db) -> None:
@@ -359,7 +342,7 @@ def _create_response(
     return response
 
 
-def seed_demo_data(seed: int, unique_links_per_agent: int, open_responses_per_agent: int) -> dict[str, int | str]:
+def seed_demo_data(seed: int, unique_links_per_creator: int, open_responses_per_creator: int) -> dict[str, int | str]:
     rng = random.Random(seed)
     db = SessionLocal()
     try:
@@ -374,14 +357,14 @@ def seed_demo_data(seed: int, unique_links_per_agent: int, open_responses_per_ag
         latest_open_url = ""
 
         customer_index = 1
-        for agent_index, agent in enumerate(demo_users.agents, start=1):
+        for creator_index, creator in enumerate(demo_users.creators, start=1):
             open_link_created_at = _random_timestamp(rng, 35)
             open_link = SurveyLink(
                 token=secrets.token_urlsafe(24),
                 template_id=template.id,
-                created_by_id=agent.id,
+                created_by_id=creator.id,
                 link_type=SurveyLinkType.OPEN,
-                interaction_reference=f"CSAT-DEMO-CANAL-{agent_index}",
+                interaction_reference=f"CSAT-DEMO-CANAL-{creator_index}",
                 created_at=open_link_created_at,
             )
             db.add(open_link)
@@ -389,7 +372,7 @@ def seed_demo_data(seed: int, unique_links_per_agent: int, open_responses_per_ag
             open_links_count += 1
             latest_open_url = f"{settings.frontend_url}/public/surveys/{open_link.token}"
 
-            for response_index in range(open_responses_per_agent):
+            for response_index in range(open_responses_per_creator):
                 csat = _pick_csat(rng)
                 resolution = _pick_resolution(csat, rng)
                 nps = _pick_nps(csat, resolution, rng)
@@ -409,12 +392,12 @@ def seed_demo_data(seed: int, unique_links_per_agent: int, open_responses_per_ag
                     nps=nps,
                     resolution=resolution,
                     comment=comment,
-                    respondent_name=f"Respondente Demo {agent_index}-{response_index + 1:02d}",
-                    respondent_email=f"respondente.demo.{agent_index}.{response_index + 1:02d}@example.com",
+                    respondent_name=f"Respondente Demo {creator_index}-{response_index + 1:02d}",
+                    respondent_email=f"respondente.demo.{creator_index}.{response_index + 1:02d}@example.com",
                 )
                 responses_count += 1
 
-            for _ in range(unique_links_per_agent):
+            for _ in range(unique_links_per_creator):
                 customer = _create_unique_customer(db, customer_index)
                 customer_index += 1
                 customers_count += 1
@@ -423,10 +406,10 @@ def seed_demo_data(seed: int, unique_links_per_agent: int, open_responses_per_ag
                 unique_link = SurveyLink(
                     token=secrets.token_urlsafe(24),
                     template_id=template.id,
-                    created_by_id=agent.id,
+                    created_by_id=creator.id,
                     customer_id=customer.id,
                     link_type=SurveyLinkType.UNIQUE,
-                    interaction_reference=f"CASO-DEMO-{agent_index}-{customer_index:03d}",
+                    interaction_reference=f"CASO-DEMO-{creator_index}-{customer_index:03d}",
                     created_at=link_created_at,
                 )
                 db.add(unique_link)
@@ -477,8 +460,8 @@ def main() -> None:
     args = _parse_args()
     result = seed_demo_data(
         seed=args.seed,
-        unique_links_per_agent=args.unique_links_per_agent,
-        open_responses_per_agent=args.open_responses_per_agent,
+        unique_links_per_creator=args.unique_links_per_creator,
+        open_responses_per_creator=args.open_responses_per_creator,
     )
     print("Seed completado")
     print(f"Encuesta: {result['template_name']}")

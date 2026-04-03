@@ -50,11 +50,11 @@ export function LoginPage() {
   return (
     <div className="login-screen">
       <section className="login-hero">
-        <p className="eyebrow">ATC Ops</p>
-        <h1>Encuestas y seguimiento del servicio en un solo lugar.</h1>
+        <p className="eyebrow">Survey Builder</p>
+        <h1>Crea encuestas, compártelas por enlace y analiza las respuestas.</h1>
         <p>
-          Consulta versiones, comparte encuestas y revisa resultados por agente
-          y por encuesta.
+          Diseña versiones, publica enlaces públicos y revisa resultados por
+          encuesta sin depender de flujos operativos.
         </p>
       </section>
 

@@ -18,4 +18,4 @@ def get_responses(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[SurveyResponseRead]:
-    return list_responses(db, current_user, search)
+    return list_responses(db, search)

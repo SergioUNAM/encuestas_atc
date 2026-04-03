@@ -60,7 +60,8 @@ export function DashboardPage() {
     (t) => t.id === filters.templateId,
   );
   const summary = dashboardQuery.data?.summary;
-  const agents = dashboardQuery.data?.agents ?? [];
+  const linksByStatus = dashboardQuery.data?.links_by_status ?? [];
+  const linksByType = dashboardQuery.data?.links_by_type ?? [];
   const questions = dashboardQuery.data?.questions ?? [];
 
   return (
@@ -211,46 +212,60 @@ export function DashboardPage() {
 
       <section className="panel">
         <div className="section-heading">
-          <h3>Desempeño por agente</h3>
+          <h3>Estado de enlaces</h3>
           <p className="muted">
-            Compara envío de encuestas y respuestas por agente.
+            Revisa cuántos enlaces siguen pendientes, respondidos o expirados.
           </p>
         </div>
 
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Agente</th>
-                <th>Supervisor</th>
-                <th>Enlaces</th>
-                <th>Respuestas</th>
-                <th>Tasa</th>
-                <th>CSAT</th>
-                <th>NPS</th>
-              </tr>
-            </thead>
-            <tbody>
-              {agents.map((agent) => (
-                <tr key={agent.agent_id}>
-                  <td>{agent.agent_name}</td>
-                  <td>{agent.supervisor_name ?? "-"}</td>
-                  <td>{agent.links_sent}</td>
-                  <td>{agent.responses_count}</td>
-                  <td>{agent.response_rate}%</td>
-                  <td>{agent.average_csat}%</td>
-                  <td>{agent.nps}</td>
-                </tr>
-              ))}
-              {!agents.length ? (
-                <tr>
-                  <td colSpan={7}>
-                    No hay datos para los filtros seleccionados.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
+        <div className="question-analytics-grid">
+          <article className="subpanel stack">
+            <strong>Por estado</strong>
+            {linksByStatus.length ? (
+              linksByStatus.map((item) => (
+                <div key={item.label} className="answer-breakdown-row">
+                  <div className="answer-breakdown-label">
+                    <span>{item.label}</span>
+                    <span className="muted">
+                      {item.count} · {item.percentage}%
+                    </span>
+                  </div>
+                  <div className="answer-breakdown-bar">
+                    <div
+                      className="answer-breakdown-fill"
+                      style={{ width: `${item.percentage}%` }}
+                    />
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="muted">Todavía no hay enlaces para este filtro.</p>
+            )}
+          </article>
+
+          <article className="subpanel stack">
+            <strong>Por tipo de enlace</strong>
+            {linksByType.length ? (
+              linksByType.map((item) => (
+                <div key={item.label} className="answer-breakdown-row">
+                  <div className="answer-breakdown-label">
+                    <span>{item.label}</span>
+                    <span className="muted">
+                      {item.count} · {item.percentage}%
+                    </span>
+                  </div>
+                  <div className="answer-breakdown-bar">
+                    <div
+                      className="answer-breakdown-fill"
+                      style={{ width: `${item.percentage}%` }}
+                    />
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="muted">Todavía no hay tipos de enlace disponibles.</p>
+            )}
+          </article>
         </div>
       </section>
 

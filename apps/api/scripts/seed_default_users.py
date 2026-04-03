@@ -10,11 +10,7 @@ from app.models.user import Role, User
 
 def seed_default_users() -> None:
     with SessionLocal() as db:
-        roles = {
-            "admin": "Administrador",
-            "supervisor": "Supervisor",
-            "agent": "Agente",
-        }
+        roles = {"admin": "Administrador"}
         role_records: dict[str, Role] = {}
         for code, name in roles.items():
             role = db.scalar(select(Role).where(Role.code == code))
@@ -33,29 +29,6 @@ def seed_default_users() -> None:
                 role_id=role_records["admin"].id,
             )
             db.add(admin)
-            db.flush()
-
-        supervisor = db.scalar(select(User).where(User.email == settings.default_supervisor_email))
-        if not supervisor:
-            supervisor = User(
-                full_name="Supervisor Demo",
-                email=settings.default_supervisor_email,
-                password_hash=get_password_hash(settings.default_supervisor_password),
-                role_id=role_records["supervisor"].id,
-            )
-            db.add(supervisor)
-            db.flush()
-
-        agent = db.scalar(select(User).where(User.email == settings.default_agent_email))
-        if not agent:
-            agent = User(
-                full_name="Agente Demo",
-                email=settings.default_agent_email,
-                password_hash=get_password_hash(settings.default_agent_password),
-                role_id=role_records["agent"].id,
-                supervisor_id=supervisor.id,
-            )
-            db.add(agent)
 
         db.commit()
 

@@ -171,7 +171,6 @@ class SurveyResponseRead(BaseModel):
     csat_score: float | None
     nps_score: float | None
     customer_name: str
-    agent_name: str
-    supervisor_name: str | None
+    link_type: SurveyLinkType
     template_name: str
     interaction_reference: str | None

@@ -1,4 +1,4 @@
-# ATC Encuestas — Guía de Arquitectura y Convenciones
+# ATC Encuestas — Guia de Arquitectura y Convenciones
 
 > **Versión:** 1.0 — Abril 2026  
 > **Estado:** Vigente  
@@ -90,10 +90,10 @@ def dashboard(
 ) -> DashboardPayload:
     return get_dashboard_metrics(db, current_user, filters)
 
-# ❌ INCORRECTO — lógica de negocio en el route
+# ❌ INCORRECTO — logica de negocio en el route
 @router.get("")
 def dashboard(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    if current_user.role.code == "agent":
+    if not current_user.is_active:
         ...  # NO, esto va en el servicio
 ```
 
@@ -101,7 +101,7 @@ def dashboard(db: Session = Depends(get_db), current_user=Depends(get_current_us
 
 ### 2.2 Service Layer — `app/services/`
 
-**Responsabilidad:** Contener toda la lógica de negocio. Orquesta queries, aplica reglas de acceso por rol, transforma datos y devuelve objetos de dominio o schemas Pydantic.
+**Responsabilidad:** Contener toda la logica de negocio. Orquesta queries, aplica reglas de acceso, transforma datos y devuelve objetos de dominio o schemas Pydantic.
 
 **Estructura:**
 ```
@@ -117,7 +117,7 @@ app/services/
 - Los servicios **no** importan `APIRouter`, `Request`, ni nada de FastAPI. Eso los mantiene testeables de forma independiente al framework.
 - Las funciones privadas (helpers internos del módulo) se nombran con prefijo `_`.
 - Si un servicio crece demasiado, se divide en módulos más específicos (e.g., `services/dashboard/` como sub-package).
-- Las reglas de autorización por rol **siempre** se implementan en el servicio, nunca en el route ni en el modelo.
+- Las reglas de autorizacion **siempre** se implementan en el servicio, nunca en el route ni en el modelo.
 
 **Ejemplo canónico:**
 ```python
@@ -130,7 +130,7 @@ def get_dashboard_metrics(
     ...
 ) -> DashboardPayload:
     filters = _build_link_filters(start_date, end_date)
-    _apply_role_scope(filters, current_user)   # autorización aquí
+    _apply_access_scope(filters, current_user)   # autorizacion aqui
     ...
 
 def _build_link_filters(...):   # helper privado
@@ -310,8 +310,8 @@ En el backend, `get_db()` en `app/db/session.py` es el único lugar donde se cre
 - **Backend:** Los routes y los modelos no tienen lógica de negocio. Todo va en los servicios.
 - **Frontend:** Las páginas orquestan pero no procesan datos. Los hooks y la capa API se encargan.
 
-### 4.4 Autorización siempre en el servicio (backend)
-Las reglas de acceso por rol (`admin`, `supervisor`, `agent`) se aplican dentro del servicio correspondiente. El route solo verifica que el usuario esté autenticado.
+### 4.4 Autorizacion siempre en el servicio (backend)
+Las reglas de acceso se aplican dentro del servicio correspondiente. El route solo verifica que el usuario este autenticado.
 
 ---
 
@@ -419,7 +419,7 @@ Formato: `tipo(scope): descripcion en imperativo`
 
 Ejemplos:
 ```
-feat(dashboard): agregar filtro por supervisor
+feat(dashboard): agregar filtro por version
 fix(public-survey): corregir redireccion tras envio de respuesta
 refactor(services): extraer _apply_role_scope como funcion reutilizable
 ```

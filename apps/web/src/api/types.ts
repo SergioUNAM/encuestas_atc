@@ -1,11 +1,10 @@
-export type Role = "admin" | "supervisor" | "agent";
+export type Role = "admin";
 
 export type SessionUser = {
   id: string;
   full_name: string;
   email: string;
   role: Role;
-  supervisor_id: string | null;
   created_at: string;
 };
 
@@ -91,16 +90,15 @@ export type DashboardPayload = {
     average_csat: number;
     nps: number;
   };
-  agents: {
-    agent_id: string;
-    agent_name: string;
-    supervisor_id: string | null;
-    supervisor_name: string | null;
-    links_sent: number;
-    responses_count: number;
-    response_rate: number;
-    average_csat: number;
-    nps: number;
+  links_by_status: {
+    label: string;
+    count: number;
+    percentage: number;
+  }[];
+  links_by_type: {
+    label: string;
+    count: number;
+    percentage: number;
   }[];
   questions: {
     question_id: string;
@@ -125,8 +123,7 @@ export type SurveyResponse = {
   csat_score: number | null;
   nps_score: number | null;
   customer_name: string;
-  agent_name: string;
-  supervisor_name: string | null;
+  link_type: SurveyLinkType;
   template_name: string;
   interaction_reference: string | null;
 };

@@ -102,36 +102,6 @@ def test_public_survey_returns_not_found_for_unknown_token(client: TestClient):
     assert response.json()["detail"] == "Encuesta no encontrada"
 
 
-def test_agent_cannot_create_template(client: TestClient):
-    agent_headers = auth_headers(client, "agente@test.example.com", "Agente123!")
-    response = client.post(
-        "/api/v1/survey-templates",
-        headers=agent_headers,
-        json={
-            "name": "Encuesta restringida",
-            "description": "Solo admin",
-            "is_active": True,
-            "version": 1,
-            "scoring_config": {},
-            "questions": [
-                {
-                    "prompt": "Como estuvo?",
-                    "helper_text": None,
-                    "type": "scale",
-                    "is_required": True,
-                    "is_active": True,
-                    "display_order": 1,
-                    "options": None,
-                    "min_value": 1,
-                    "max_value": 5,
-                }
-            ],
-        },
-    )
-    assert response.status_code == 403
-    assert response.json()["detail"] == "Sin permisos"
-
-
 def test_public_survey_submission_and_metrics(client: TestClient):
     admin_headers = auth_headers(client)
     template = create_template(client, admin_headers)
@@ -145,10 +115,9 @@ def test_public_survey_submission_and_metrics(client: TestClient):
     assert customer.status_code == 200
     customer_id = customer.json()["id"]
 
-    agent_headers = auth_headers(client, "agente@test.example.com", "Agente123!")
     link = client.post(
         "/api/v1/survey-links",
-        headers=agent_headers,
+        headers=admin_headers,
         json={"customer_id": customer_id, "template_id": template_id, "interaction_reference": "CALL-1"},
     )
     assert link.status_code == 201
@@ -175,6 +144,7 @@ def test_public_survey_submission_and_metrics(client: TestClient):
     assert summary["total_links"] == 1
     assert summary["total_responses"] == 1
     assert summary["response_rate"] == 100.0
+    assert dashboard.json()["links_by_status"][0]["label"] == "Respondido"
 
 
 def test_open_link_allows_multiple_responses_without_customer(client: TestClient):
@@ -182,10 +152,9 @@ def test_open_link_allows_multiple_responses_without_customer(client: TestClient
     template = create_template(client, admin_headers)
     template_id = template["id"]
 
-    agent_headers = auth_headers(client, "agente@test.example.com", "Agente123!")
     link = client.post(
         "/api/v1/survey-links",
-        headers=agent_headers,
+        headers=admin_headers,
         json={
             "template_id": template_id,
             "link_type": "open",
@@ -238,38 +207,7 @@ def test_open_link_allows_multiple_responses_without_customer(client: TestClient
     assert responses.status_code == 200
     assert len(responses.json()) == 2
     assert responses.json()[0]["customer_name"] in {"Ana Cliente", "Luis Cliente"}
-
-
-def test_response_listing_visible_for_supervisor(client: TestClient):
-    admin_headers = auth_headers(client)
-    template = create_template(client, admin_headers)
-    template_id = template["id"]
-    customer = client.post(
-        "/api/v1/customers",
-        headers=admin_headers,
-        json={"full_name": "Cliente Dos", "email": "cliente2@test.example.com"},
-    )
-    agent_headers = auth_headers(client, "agente@test.example.com", "Agente123!")
-    link = client.post(
-        "/api/v1/survey-links",
-        headers=agent_headers,
-        json={"customer_id": customer.json()["id"], "template_id": template_id, "interaction_reference": "CALL-2"},
-    )
-    survey = client.get(f"/api/v1/public/surveys/{link.json()['token']}")
-    client.post(
-        f"/api/v1/public/surveys/{link.json()['token']}/responses",
-        json={
-            "answers": [
-                {"question_id": survey.json()["questions"][0]["id"], "value": 4},
-                {"question_id": survey.json()["questions"][1]["id"], "value": 8},
-            ]
-        },
-    )
-
-    supervisor_headers = auth_headers(client, "supervisor@test.example.com", "Supervisor123!")
-    responses = client.get("/api/v1/responses?search=CALL-2", headers=supervisor_headers)
-    assert responses.status_code == 200
-    assert len(responses.json()) == 1
+    assert responses.json()[0]["link_type"] == "open"
 
 
 def test_dashboard_can_filter_by_template(client: TestClient):
@@ -284,10 +222,9 @@ def test_dashboard_can_filter_by_template(client: TestClient):
     )
     assert customer.status_code == 200
 
-    agent_headers = auth_headers(client, "agente@test.example.com", "Agente123!")
     link = client.post(
         "/api/v1/survey-links",
-        headers=agent_headers,
+        headers=admin_headers,
         json={"customer_id": customer.json()["id"], "template_id": template_id, "interaction_reference": "FILTER-1"},
     )
     assert link.status_code == 201

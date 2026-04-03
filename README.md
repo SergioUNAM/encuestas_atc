@@ -1,6 +1,6 @@
 # ATC Encuestas
 
-Monorepo para una webapp de encuestas ATC con `FastAPI`, `React + TypeScript` y `PostgreSQL`.
+Monorepo para un survey builder con `FastAPI`, `React + TypeScript` y `PostgreSQL`.
 
 ## Estructura
 
@@ -37,15 +37,13 @@ Monorepo para una webapp de encuestas ATC con `FastAPI`, `React + TypeScript` y 
 
 ## Seed inicial
 
-Crear roles y usuarios base de forma explícita:
+Crear el usuario base de administración de forma explícita:
 
 - `python apps/api/scripts/seed_default_users.py`
 
-Se generan, si no existen:
+Se genera, si no existe:
 
 - `admin@atc.example.com / Admin123!`
-- `supervisor@atc.example.com / Supervisor123!`
-- `agente@atc.example.com / Agente123!`
 
 ## Seed demo para analytics
 

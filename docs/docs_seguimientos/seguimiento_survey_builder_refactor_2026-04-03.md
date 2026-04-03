@@ -60,6 +60,10 @@
 - Se extrajeron hooks y API helpers por feature en frontend.
 - Se agrego tooling base de `eslint`, `prettier` y `vitest`.
 - Se mejoro la separacion entre auth context, hooks de dashboard, links y encuesta publica.
+- Se simplifico el producto a un flujo centrado en encuestas, links publicos, respuestas y analitica.
+- Se eliminaron seeds y fixtures de `supervisor` y `agent` del flujo principal.
+- Se sustituyo la analitica por agente por desglose de estados y tipos de enlace.
+- Se removio `supervisor_id` del modelo activo y se agrego una migracion para limpiar la jerarquia en base de datos.
 - Desviaciones frente al plan:
 - Ninguna
 
@@ -67,15 +71,17 @@
 - Automatizada:
 - `npm.cmd --prefix apps/web run lint` -> ok
 - `npm.cmd --prefix apps/web run test` -> 5 passed
+- `npm.cmd --prefix apps/web run build` -> ok
+- `pytest apps/api/tests` -> 7 passed
 - Manual sugerida:
 - Revisar que login, dashboard, creacion de links y encuesta publica sigan navegando bien tras el cambio estructural.
 - Pendiente:
-- ejecutar la limpieza del dominio survey builder
+- crear el commit atomico del dominio survey builder
 
 ### Cierre del modulo
-- Estado: Frontend cerrado
-- Commit: `refactor(web): split feature data hooks and tooling`
-- Siguiente paso: atacar el dominio survey builder y eliminar la jerarquia operativa.
+- Estado: Listo para commit
+- Commit:
+- Siguiente paso: fijar en git la limpieza del dominio survey builder y luego revisar riesgos residuales.
 
 ## Historial de hitos
 - 2026-04-03 - Backend refactor tecnico pendiente - En curso - Se creo archivo de seguimiento y se definio el primer hito.

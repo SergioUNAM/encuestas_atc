@@ -24,14 +24,14 @@ export function SurveyResponsesPage() {
         <div className="section-heading">
           <div>
             <h2>Respuestas</h2>
-            <p className="muted">Busca por referencia, versión o agente.</p>
+            <p className="muted">Busca por referencia, encuesta o cliente.</p>
           </div>
           <label className="search-box">
             Buscar
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Referencia, agente o versión"
+              placeholder="Referencia, encuesta o cliente"
             />
           </label>
         </div>
@@ -41,10 +41,9 @@ export function SurveyResponsesPage() {
             <thead>
               <tr>
                 <th>Fecha</th>
-                <th>Cliente</th>
-                <th>Agente</th>
-                <th>Supervisor</th>
-                <th>Versión</th>
+                <th>Respondente</th>
+                <th>Tipo</th>
+                <th>Encuesta</th>
                 <th>Referencia</th>
                 <th>CSAT</th>
                 <th>NPS</th>
@@ -56,9 +55,10 @@ export function SurveyResponsesPage() {
                   <td>
                     {new Date(response.submitted_at).toLocaleString("es-MX")}
                   </td>
-                  <td>{response.customer_name || "Link"}</td>
-                  <td>{response.agent_name}</td>
-                  <td>{response.supervisor_name ?? "-"}</td>
+                  <td>{response.customer_name}</td>
+                  <td>
+                    {response.link_type === "open" ? "Reutilizable" : "Único"}
+                  </td>
                   <td>{response.template_name}</td>
                   <td>{response.interaction_reference ?? "-"}</td>
                   <td>{response.csat_score ?? "-"}</td>
@@ -67,7 +67,7 @@ export function SurveyResponsesPage() {
               ))}
               {!responsesQuery.data?.length ? (
                 <tr>
-                  <td colSpan={8}>
+                  <td colSpan={7}>
                     No hay respuestas para los filtros seleccionados.
                   </td>
                 </tr>

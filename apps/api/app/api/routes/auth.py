@@ -27,6 +27,5 @@ def me(current_user=Depends(get_current_user)) -> CurrentUser:
         full_name=current_user.full_name,
         email=current_user.email,
         role=current_user.role.code,
-        supervisor_id=current_user.supervisor_id,
         created_at=current_user.created_at,
     )

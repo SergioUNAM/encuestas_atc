@@ -9,7 +9,6 @@ from app.core.config import settings
 from app.domain.survey_enums import SurveyLinkType
 from app.models.customer import Customer
 from app.models.survey import SurveyLink, SurveyTemplate
-from app.models.user import User
 from app.schemas.survey import SurveyLinkCreate, SurveyLinkRead
 from app.services.errors import NotFoundError
 
@@ -30,15 +29,8 @@ def _to_read(link: SurveyLink) -> SurveyLinkRead:
     )
 
 
-def list_links(db: Session, current_user: User) -> list[SurveyLinkRead]:
+def list_links(db: Session) -> list[SurveyLinkRead]:
     stmt = select(SurveyLink).order_by(SurveyLink.created_at.desc())
-    if current_user.role.code == "agent":
-        stmt = stmt.where(SurveyLink.created_by_id == current_user.id)
-    elif current_user.role.code == "supervisor":
-        stmt = stmt.where(
-            (SurveyLink.created_by_id == current_user.id)
-            | (SurveyLink.created_by_id.in_(select(User.id).where(User.supervisor_id == current_user.id)))
-        )
     return [_to_read(link) for link in db.scalars(stmt).all()]
 
 
