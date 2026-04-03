@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 
 import { apiFetch } from "../../api/client";
@@ -180,6 +181,7 @@ function getQuestionTypeLabel(type: SurveyTemplate["questions"][number]["type"])
 }
 
 export function SurveyTemplatesPage() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [createdLink, setCreatedLink] = useState<SurveyLink | null>(null);
@@ -365,6 +367,17 @@ export function SurveyTemplatesPage() {
                     onClick={() => setPreviewTemplate(template)}
                   >
                     Previsualizar
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() =>
+                      navigate(
+                        `/results?surveyId=${template.survey_id}&templateId=${template.id}`,
+                      )
+                    }
+                  >
+                    Ver resultados
                   </button>
                   <button
                     type="button"

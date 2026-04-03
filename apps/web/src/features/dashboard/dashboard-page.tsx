@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   type DashboardFilters,
@@ -10,11 +11,15 @@ import {
 } from "./use-dashboard";
 
 export function DashboardPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialSurveyId = searchParams.get("surveyId") ?? "";
+  const initialTemplateId = searchParams.get("templateId") ?? "";
   const [filters, setFilters] = useState<DashboardFilters>({
     startDate: "",
     endDate: "",
-    surveyId: "",
-    templateId: "",
+    surveyId: initialSurveyId,
+    templateId: initialTemplateId,
   });
 
   const surveysQuery = useSurveys();
@@ -81,6 +86,16 @@ export function DashboardPage() {
               : "Selecciona una encuesta para ver sus resultados."}
           </p>
         </div>
+        <button
+          type="button"
+          className="ghost-button"
+          onClick={() => navigate("/templates")}
+        >
+          Volver a encuestas
+        </button>
+      </section>
+
+      <section className="panel">
         <div className="filters-inline">
           <label>
             Desde

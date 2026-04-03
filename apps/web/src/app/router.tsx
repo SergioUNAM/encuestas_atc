@@ -23,9 +23,10 @@ export const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { path: "/", element: <DashboardPage /> },
+          { path: "/", element: <Navigate to="/templates" replace /> },
           { path: "/templates", element: <SurveyTemplatesPage /> },
           { path: "/links", element: <Navigate to="/templates" replace /> },
+          { path: "/results", element: <DashboardPage /> },
           { path: "/responses", element: <SurveyResponsesPage /> },
         ],
       },
