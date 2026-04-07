@@ -84,6 +84,7 @@ Empresas que hoy usan herramientas gratuitas pero ya sienten friccion en:
 Referencia conceptual:
 
 - Google Forms
+- encuesta.com como competidor especializado con fuerte presencia organica en busquedas relacionadas con "encuestas"
 - formularios simples con muy poca analitica
 
 Fortalezas tipicas de esa capa:
@@ -200,6 +201,12 @@ La lectura correcta es:
 ### Riesgo 1. Quedarse demasiado cerca de Google Forms
 
 Si la diferencia visible es pequena, el cliente no vera por que pagar.
+
+Tambien aparece un riesgo de descubrimiento:
+
+- si un competidor especializado como `encuesta.com` captura la intencion de busqueda para terminos genericos como "encuestas", parte del mercado llegara primero a esa opcion
+- eso encarece la adquisicion si la propuesta propia todavia no tiene marca, SEO ni distribucion comparables
+- por lo tanto, no basta con ser mejor que una herramienta gratuita; tambien hay que ser encontrable
 
 ### Riesgo 2. Prometer demasiado cerca del enterprise
 
@@ -343,6 +350,7 @@ Como el producto sigue en desarrollo, los diferenciadores hoy deben formularse e
 - exportacion
 - mejores tableros
 - controles de privacidad al publicar
+- una estrategia de distribucion o SEO que reduzca dependencia de prospeccion manual frente a competidores mejor posicionados
 
 ### No defendible todavia como promesa comercial fuerte
 
@@ -364,6 +372,15 @@ Subpromesa:
 - recolecta
 - revisa resultados
 - conserva y trabaja tu data
+
+La narrativa, sin embargo, no resolvera por si sola la distribucion.
+
+Si plataformas como `encuesta.com` ya ocupan o disputan las primeras posiciones para busquedas como "encuestas", el go to market necesitara una combinacion de:
+
+- SEO y contenido
+- referidos o alianzas
+- prospeccion activa
+- diferenciacion muy visible en imagen, facilidad o precio
 
 ## 13. Recomendacion de producto
 

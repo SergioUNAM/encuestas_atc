@@ -708,6 +708,14 @@ La pregunta real es si puede sostener:
 
 Sin un canal organico fuerte o una conversion muy buena, el riesgo es que 250 MXN sea atractivo para el cliente pero demasiado poco para sostener una maquina comercial activa.
 
+Ese riesgo aumenta si competidores especializados ya capturan la demanda organica de categoria.
+
+Si una plataforma como `encuesta.com` aparece primero o muy arriba cuando el usuario busca "encuestas", entonces el modelo a 250 MXN depende menos de solo tener buen precio y mas de:
+
+- construir distribucion propia
+- convertir mejor que el competidor
+- o absorber mayor costo de adquisicion
+
 ### Condicion para que el modelo tenga sentido
 
 Este precio puede funcionar si al menos una de estas condiciones se cumple:
@@ -880,6 +888,8 @@ Con un agente comercial adicional:
 
 250 MXN puede funcionar como precio inicial.
 
+Eso asume que la adquisicion organica no esta bloqueada por competidores mejor posicionados en buscadores.
+
 ### Si el producto requiere ventas activas
 
 250 MXN puede quedarse corto demasiado rapido.
@@ -963,6 +973,7 @@ Si el producto logra ser realmente autoservicio y distribuible, un precio aparen
 Pero esa tesis solo funciona si:
 
 - la adquisicion digital es eficiente
+- no dependes de competir ciegamente contra actores ya posicionados como `encuesta.com` en terminos de descubrimiento
 - el soporte sigue siendo bajo
 - el producto es suficientemente claro para que el cliente opere solo
 
