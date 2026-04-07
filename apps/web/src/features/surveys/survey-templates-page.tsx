@@ -7,7 +7,11 @@ import { z } from "zod";
 
 import { apiFetch } from "../../api/client";
 import type { SurveyLink, SurveyTemplate } from "../../api/types";
+import { QK } from "../../lib/query-keys";
+import { ROUTES } from "../../lib/routes";
 import { useAuth } from "../auth/use-auth";
+import { FieldError } from "../../components/field-error";
+import { SkeletonCard } from "../../components/skeleton-card";
 import { createSurveyLink } from "./survey-links-api";
 import {
   useCreateSurveyLink,
@@ -190,6 +194,14 @@ export function SurveyTemplatesPage() {
   );
   const [linkConfigTarget, setLinkConfigTarget] =
     useState<LinkConfigTarget | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  function handleCopy(url: string, id: string) {
+    navigator.clipboard.writeText(url).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1500);
+    });
+  }
 
   const templatesQuery = useSurveyTemplates();
   const linksQuery = useSurveyLinks();
@@ -228,8 +240,8 @@ export function SurveyTemplatesPage() {
       return { template, link };
     },
     onSuccess: ({ link }) => {
-      void queryClient.invalidateQueries({ queryKey: ["templates"] });
-      void queryClient.invalidateQueries({ queryKey: ["links"] });
+      void queryClient.invalidateQueries({ queryKey: QK.templates() });
+      void queryClient.invalidateQueries({ queryKey: QK.links() });
       setCreatedLink(link);
       reset();
     },
@@ -339,92 +351,107 @@ export function SurveyTemplatesPage() {
         </div>
 
         <div className="stack">
-          {templatesQuery.data?.map((template) => {
-            const openLink = getOpenLink(template.id);
-            const linkState = getLinkState(openLink);
+          {templatesQuery.isLoading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <SkeletonCard key={i} />
+            ))
+          ) : (
+            <>
+              {templatesQuery.data?.map((template) => {
+                const openLink = getOpenLink(template.id);
+                const linkState = getLinkState(openLink);
 
-            return (
-              <article key={template.id} className="subpanel">
-                <div className="template-header">
-                  <div>
-                    <strong>{template.name}</strong>
-                    <p className="muted">
-                      {template.description ||
-                        "Encuesta lista para compartir y revisar resultados."}
-                    </p>
-                  </div>
-                  <span className={`badge badge-${linkState.tone}`}>
-                    {linkState.label}
-                  </span>
+                return (
+                  <article key={template.id} className="subpanel">
+                    <div className="template-header">
+                      <div>
+                        <strong>{template.name}</strong>
+                        <p className="muted">
+                          {template.description ||
+                            "Encuesta lista para compartir y revisar resultados."}
+                        </p>
+                      </div>
+                      <span className={`badge badge-${linkState.tone}`}>
+                        {linkState.label}
+                      </span>
+                    </div>
+
+                    <p className="muted status-summary">{linkState.detail}</p>
+
+                    <div className="template-actions">
+                      <button
+                        type="button"
+                        className="ghost-button"
+                        onClick={() => setPreviewTemplate(template)}
+                      >
+                        Previsualizar
+                      </button>
+                      <button
+                        type="button"
+                        className="ghost-button"
+                        onClick={() =>
+                          navigate(
+                            ROUTES.results(template.survey_id, template.id),
+                          )
+                        }
+                      >
+                        Ver resultados
+                      </button>
+                      <button
+                        type="button"
+                        className="ghost-button"
+                        disabled={!template.is_active || !canManage}
+                        onClick={() => openLinkConfig(template, openLink)}
+                      >
+                        {openLink ? "Configurar enlace" : "Generar enlace"}
+                      </button>
+                      {openLink ? (
+                        <button
+                          type="button"
+                          className="primary-button"
+                          onClick={() => handleCopy(openLink.url, template.id)}
+                        >
+                          {copiedId === template.id ? "✓ Copiado" : "Copiar enlace"}
+                        </button>
+                      ) : null}
+                    </div>
+
+                    <div className="link-box">
+                      <p className="muted">
+                        {openLink
+                          ? "Enlace disponible para compartir"
+                          : "Todavia no hay un enlace público para esta encuesta"}
+                      </p>
+                      {openLink ? (
+                        <a
+                          href={openLink.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-link"
+                        >
+                          {openLink.url}
+                        </a>
+                      ) : (
+                        <p className="muted">
+                          Abre la configuracion del enlace para dejarla disponible.
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+              {!templatesQuery.data?.length ? (
+                <div className="empty-state">
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <rect x="4" y="4" width="32" height="32" rx="8" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3"/>
+                    <path d="M20 13v14M13 20h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                  </svg>
+                  <strong>Aún no hay encuestas</strong>
+                  <p>Crea tu primera encuesta usando el formulario a la derecha.</p>
                 </div>
-
-                <p className="muted status-summary">{linkState.detail}</p>
-
-                <div className="template-actions">
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    onClick={() => setPreviewTemplate(template)}
-                  >
-                    Previsualizar
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    onClick={() =>
-                      navigate(
-                        `/results?surveyId=${template.survey_id}&templateId=${template.id}`,
-                      )
-                    }
-                  >
-                    Ver resultados
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    disabled={!template.is_active || !canManage}
-                    onClick={() => openLinkConfig(template, openLink)}
-                  >
-                    {openLink ? "Configurar enlace" : "Generar enlace"}
-                  </button>
-                  {openLink ? (
-                    <button
-                      type="button"
-                      className="primary-button"
-                      onClick={() => navigator.clipboard.writeText(openLink.url)}
-                    >
-                      Copiar link
-                    </button>
-                  ) : null}
-                </div>
-
-                <div className="link-box">
-                  <p className="muted">
-                    {openLink
-                      ? "Enlace disponible para compartir"
-                      : "Todavia no hay un enlace publico para esta encuesta"}
-                  </p>
-                  {openLink ? (
-                    <a
-                      href={openLink.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-link"
-                    >
-                      {openLink.url}
-                    </a>
-                  ) : (
-                    <p className="muted">
-                      Abre la configuracion del enlace para dejarla disponible.
-                    </p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-          {!templatesQuery.data?.length ? (
-            <p>Aun no hay encuestas registradas.</p>
-          ) : null}
+              ) : null}
+            </>
+          )}
         </div>
       </section>
 
@@ -473,7 +500,7 @@ export function SurveyTemplatesPage() {
             </p>
             {createdLink ? (
               <div className="link-box">
-                <p className="muted">Enlace generado</p>
+                <p className="muted">Tu enlace está listo</p>
                 <a
                   href={createdLink.url}
                   target="_blank"
@@ -486,9 +513,9 @@ export function SurveyTemplatesPage() {
                   <button
                     type="button"
                     className="primary-button"
-                    onClick={() => navigator.clipboard.writeText(createdLink.url)}
+                    onClick={() => handleCopy(createdLink.url, "created")}
                   >
-                    Copiar link
+                    {copiedId === "created" ? "✓ Copiado" : "Copiar enlace"}
                   </button>
                 </div>
               </div>
@@ -564,21 +591,23 @@ export function SurveyTemplatesPage() {
                   {currentType !== "text" ? (
                     <div className="inline-grid">
                       <label>
-                        Min
+                        Valor mínimo
                         <input
                           {...register(`questions.${index}.min_value`, {
                             valueAsNumber: true,
                           })}
                           type="number"
+                          placeholder="ej. 1"
                         />
                       </label>
                       <label>
-                        Max
+                        Valor máximo
                         <input
                           {...register(`questions.${index}.max_value`, {
                             valueAsNumber: true,
                           })}
                           type="number"
+                          placeholder="ej. 5"
                         />
                       </label>
                     </div>
@@ -601,13 +630,9 @@ export function SurveyTemplatesPage() {
             </button>
 
             {errors.questions ? (
-              <p className="field-error">
-                {errors.questions.message as string}
-              </p>
+              <FieldError message={errors.questions.message as string} />
             ) : null}
-            {createTemplate.error ? (
-              <p className="field-error">{createTemplate.error.message}</p>
-            ) : null}
+            <FieldError message={createTemplate.error?.message} />
 
             <button
               type="submit"
@@ -660,7 +685,6 @@ export function SurveyTemplatesPage() {
               <span className="badge">
                 {previewTemplate.is_active ? "Activa" : "Inactiva"}
               </span>
-              <span className="badge">Version {previewTemplate.version}</span>
             </div>
 
             <div className="stack">
@@ -713,7 +737,7 @@ export function SurveyTemplatesPage() {
           >
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Disponibilidad</p>
+                <p className="eyebrow">Enlace público</p>
                 <h3 id="survey-link-title">{linkConfigTarget.template.name}</h3>
                 <p className="muted">
                   Configura el enlace publico sin salir del panel de encuestas.

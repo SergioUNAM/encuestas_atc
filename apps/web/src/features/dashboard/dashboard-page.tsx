@@ -1,5 +1,6 @@
 import { startTransition, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { ROUTES } from "../../lib/routes";
 
 import {
   type DashboardFilters,
@@ -9,6 +10,7 @@ import {
   useSurveys,
   useSurveyTemplates,
 } from "./use-dashboard";
+import { SkeletonCard } from "../../components/skeleton-card";
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -61,9 +63,6 @@ export function DashboardPage() {
     templatesQuery.data,
     filters.surveyId,
   );
-  const selectedTemplate = surveyTemplates.find(
-    (t) => t.id === filters.templateId,
-  );
   const summary = dashboardQuery.data?.summary;
   const questions = dashboardQuery.data?.questions ?? [];
   const responsesPerLink = summary?.total_links
@@ -80,23 +79,77 @@ export function DashboardPage() {
           </h2>
           <p className="muted">
             {selectedSurvey
-              ? selectedTemplate
-                ? `Consulta los resultados de esta encuesta. Version ${selectedTemplate.version}.`
-                : "Consulta los resultados de esta encuesta."
+              ? "Consulta los resultados de esta encuesta."
               : "Selecciona una encuesta para ver sus resultados."}
           </p>
         </div>
         <button
           type="button"
           className="ghost-button"
-          onClick={() => navigate("/templates")}
+          onClick={() => navigate(ROUTES.templates)}
         >
           Volver a encuestas
         </button>
       </section>
 
       <section className="panel">
+        <div className="filter-presets">
+          {(
+            [
+              { label: "Hoy", days: 0 },
+              { label: "7 días", days: 7 },
+              { label: "30 días", days: 30 },
+              { label: "Todo", days: null },
+            ] as { label: string; days: number | null }[]
+          ).map(({ label, days }) => (
+            <button
+              key={label}
+              type="button"
+              className="ghost-button"
+              onClick={() =>
+                startTransition(() => {
+                  if (days === null) {
+                    setFilters((c) => ({ ...c, startDate: "", endDate: "" }));
+                  } else {
+                    const today = new Date();
+                    const start = new Date();
+                    if (days > 0) start.setDate(start.getDate() - days);
+                    setFilters((c) => ({
+                      ...c,
+                      startDate: start.toISOString().slice(0, 10),
+                      endDate: today.toISOString().slice(0, 10),
+                    }));
+                  }
+                })
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="filters-inline">
+          <label>
+            Encuesta
+            <select
+              value={filters.surveyId}
+              onChange={(event) =>
+                startTransition(() => {
+                  setFilters((current) => ({
+                    ...current,
+                    surveyId: event.target.value,
+                    templateId: "",
+                  }));
+                })
+              }
+            >
+              <option value="">Selecciona</option>
+              {surveysQuery.data?.map((survey) => (
+                <option key={survey.id} value={survey.id}>
+                  {survey.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             Desde
             <input
@@ -128,7 +181,7 @@ export function DashboardPage() {
             />
           </label>
           <label>
-            Version
+            Versión
             <select
               value={filters.templateId}
               onChange={(event) =>
@@ -143,7 +196,7 @@ export function DashboardPage() {
               <option value="">Todas</option>
               {surveyTemplates.map((template) => (
                 <option key={template.id} value={template.id}>
-                  Version {template.version}
+                  Versión {template.version}
                 </option>
               ))}
             </select>
@@ -154,23 +207,23 @@ export function DashboardPage() {
       <section className="metric-grid">
         <article className="panel metric-card">
           <span>Enlaces publicados</span>
-          <strong>{summary?.total_links ?? 0}</strong>
+          <strong>{dashboardQuery.isLoading ? "—" : (summary?.total_links ?? 0)}</strong>
         </article>
         <article className="panel metric-card">
           <span>Respuestas</span>
-          <strong>{summary?.total_responses ?? 0}</strong>
+          <strong>{dashboardQuery.isLoading ? "—" : (summary?.total_responses ?? 0)}</strong>
         </article>
         <article className="panel metric-card">
           <span>Respuestas por enlace</span>
-          <strong>{responsesPerLink}</strong>
+          <strong>{dashboardQuery.isLoading ? "—" : responsesPerLink}</strong>
         </article>
         <article className="panel metric-card">
           <span>CSAT promedio</span>
-          <strong>{summary?.average_csat ?? 0}%</strong>
+          <strong>{dashboardQuery.isLoading ? "—" : `${summary?.average_csat ?? 0}%`}</strong>
         </article>
         <article className="panel metric-card accent-card">
           <span>NPS</span>
-          <strong>{summary?.nps ?? 0}</strong>
+          <strong>{dashboardQuery.isLoading ? "—" : (summary?.nps ?? 0)}</strong>
         </article>
       </section>
 
@@ -183,7 +236,12 @@ export function DashboardPage() {
         </div>
 
         <div className="question-analytics-grid">
-          {questions.map((question) => (
+          {dashboardQuery.isLoading ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <SkeletonCard key={i} />
+            ))
+          ) : (
+            questions.map((question) => (
             <article key={question.question_id} className="subpanel stack">
               <div className="template-header">
                 <div>
@@ -236,8 +294,9 @@ export function DashboardPage() {
                 <p className="muted">Aun no hay datos para esta pregunta.</p>
               ) : null}
             </article>
-          ))}
-          {!questions.length ? (
+            ))
+          )}
+          {!dashboardQuery.isLoading && !questions.length ? (
             <p>No hay resultados por pregunta para esta encuesta.</p>
           ) : null}
         </div>

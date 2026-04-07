@@ -5,10 +5,11 @@ import {
   submitPublicSurvey,
   type PublicSurveyFormValues,
 } from "./public-survey-api";
+import { QK } from "../../lib/query-keys";
 
 export function usePublicSurvey(token: string) {
   return useQuery({
-    queryKey: ["public-survey", token],
+    queryKey: QK.publicSurvey(token),
     enabled: Boolean(token),
     queryFn: () => getPublicSurvey(token),
   });

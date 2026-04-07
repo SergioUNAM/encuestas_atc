@@ -6,17 +6,18 @@ import {
   updateSurveyLink,
 } from "./survey-links-api";
 import type { SurveyLink } from "../../api/types";
+import { QK } from "../../lib/query-keys";
 
 export function useSurveyTemplates() {
   return useQuery({
-    queryKey: ["templates"],
+    queryKey: QK.templates(),
     queryFn: getSurveyTemplates,
   });
 }
 
 export function useSurveyLinks() {
   return useQuery({
-    queryKey: ["links"],
+    queryKey: QK.links(),
     queryFn: getSurveyLinks,
   });
 }
@@ -26,7 +27,7 @@ export function useCreateSurveyLink(onSuccess?: (link: SurveyLink) => void) {
   return useMutation({
     mutationFn: createSurveyLink,
     onSuccess: (link) => {
-      void queryClient.invalidateQueries({ queryKey: ["links"] });
+      void queryClient.invalidateQueries({ queryKey: QK.links() });
       onSuccess?.(link);
     },
   });
@@ -46,7 +47,7 @@ export function useUpdateSurveyLink(onSuccess?: (link: SurveyLink) => void) {
       };
     }) => updateSurveyLink(linkId, payload),
     onSuccess: (link) => {
-      void queryClient.invalidateQueries({ queryKey: ["links"] });
+      void queryClient.invalidateQueries({ queryKey: QK.links() });
       onSuccess?.(link);
     },
   });

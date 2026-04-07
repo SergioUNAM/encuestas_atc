@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Survey, SurveyTemplate } from "../../api/types";
 import { getDashboard, getSurveys, getSurveyTemplates } from "./dashboard-api";
+import { QK } from "../../lib/query-keys";
 
 export type DashboardFilters = {
   startDate: string;
@@ -11,21 +12,21 @@ export type DashboardFilters = {
 
 export function useSurveys() {
   return useQuery({
-    queryKey: ["surveys"],
+    queryKey: QK.surveys(),
     queryFn: getSurveys,
   });
 }
 
 export function useSurveyTemplates() {
   return useQuery({
-    queryKey: ["templates"],
+    queryKey: QK.templates(),
     queryFn: getSurveyTemplates,
   });
 }
 
 export function useDashboard(filters: DashboardFilters) {
   return useQuery({
-    queryKey: ["dashboard", filters],
+    queryKey: QK.dashboard(filters),
     enabled: Boolean(filters.surveyId),
     queryFn: () => getDashboard(filters),
   });

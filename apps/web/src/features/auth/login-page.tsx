@@ -25,8 +25,8 @@ export function LoginPage() {
   } = useForm<LoginForm>({
     resolver: zodResolver(schema),
     defaultValues: {
-      email: "admin@surveybuilder.example.com",
-      password: "Admin123!",
+      email: "",
+      password: "",
     },
   });
 
@@ -51,11 +51,7 @@ export function LoginPage() {
     <div className="login-screen">
       <section className="login-hero">
         <p className="eyebrow">Panel de encuestas</p>
-        <h1>Crea encuestas, compartelas por enlace y revisa los resultados.</h1>
-        <p>
-          Disena encuestas, compartelas y consulta respuestas desde un solo
-          lugar.
-        </p>
+        <h1>Crea encuestas, compártelas por enlace y revisa los resultados.</h1>
       </section>
 
       <section className="panel auth-panel">
@@ -74,7 +70,7 @@ export function LoginPage() {
           </label>
 
           <label>
-            Contrasena
+            Contraseña
             <input
               {...register("password")}
               type="password"
@@ -94,7 +90,7 @@ export function LoginPage() {
             className="primary-button"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Entrando..." : "Entrar"}
+            {isSubmitting ? "Iniciando sesión..." : "Entrar"}
           </button>
         </form>
       </section>

@@ -32,8 +32,13 @@ export function PublicSurveyPage() {
 
         {submitMutation.isSuccess ? (
           <div className="success-box">
-            <strong>Gracias por responder.</strong>
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="17" stroke="#66c7a5" strokeWidth="2"/>
+              <path d="M10 18.5l5.5 5.5L26 13" stroke="#66c7a5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            <strong>¡Gracias por responder!</strong>
             <p>Tus respuestas ya quedaron registradas.</p>
+            <p className="muted">Puedes cerrar esta página.</p>
           </div>
         ) : (
           <form
@@ -66,34 +71,77 @@ export function PublicSurveyPage() {
                 </label>
               </>
             ) : null}
-            {surveyQuery.data?.questions.map((question) => (
-              <label key={question.id}>
-                {question.prompt}
-                {question.type === "text" ? (
-                  <textarea {...register(`answers.${question.id}`)} rows={4} />
-                ) : question.type === "single_choice" ? (
-                  <select {...register(`answers.${question.id}`)}>
-                    <option value="">Selecciona</option>
-                    {question.options?.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    {...register(`answers.${question.id}`)}
-                    type="number"
-                    min={question.min_value ?? 0}
-                    max={question.max_value ?? 10}
-                    placeholder={`${question.min_value ?? 0} - ${question.max_value ?? 10}`}
-                  />
-                )}
-                {question.helper_text ? (
-                  <span className="muted">{question.helper_text}</span>
-                ) : null}
-              </label>
-            ))}
+            {surveyQuery.data?.questions.map((question) => {
+              const isRating =
+                question.type === "scale" || question.type === "nps";
+
+              if (isRating) {
+                const min = question.min_value ?? 0;
+                const max = question.max_value ?? 10;
+                const values = Array.from(
+                  { length: max - min + 1 },
+                  (_, i) => min + i,
+                );
+                return (
+                  <div key={question.id} className="question-block">
+                    <p className="question-prompt">
+                      {question.prompt}
+                      {question.is_required ? (
+                        <span className="required-mark" aria-label="obligatorio"> *</span>
+                      ) : null}
+                    </p>
+                    {question.helper_text ? (
+                      <span className="muted">{question.helper_text}</span>
+                    ) : null}
+                    <div
+                      className="rating-buttons"
+                      role="radiogroup"
+                      aria-label={question.prompt}
+                    >
+                      {values.map((val) => (
+                        <label key={val} className="rating-option">
+                          <input
+                            type="radio"
+                            {...register(`answers.${question.id}`)}
+                            value={String(val)}
+                          />
+                          <span>{val}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <label key={question.id}>
+                  <span>
+                    {question.prompt}
+                    {question.is_required ? (
+                      <span className="required-mark" aria-label="obligatorio"> *</span>
+                    ) : null}
+                  </span>
+                  {question.type === "text" ? (
+                    <textarea
+                      {...register(`answers.${question.id}`)}
+                      rows={4}
+                    />
+                  ) : (
+                    <select {...register(`answers.${question.id}`)}>
+                      <option value="">Selecciona</option>
+                      {question.options?.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {question.helper_text ? (
+                    <span className="muted">{question.helper_text}</span>
+                  ) : null}
+                </label>
+              );
+            })}
 
             {submitMutation.error ? (
               <p className="field-error">{submitMutation.error.message}</p>

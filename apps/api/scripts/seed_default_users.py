@@ -23,7 +23,7 @@ def seed_default_users() -> None:
         admin = db.scalar(select(User).where(User.email == settings.admin_email))
         if not admin:
             admin = User(
-                full_name="Administrador Survey Builder",
+                full_name="Administrador",
                 email=settings.admin_email,
                 password_hash=get_password_hash(settings.admin_password),
                 role_id=role_records["admin"].id,
