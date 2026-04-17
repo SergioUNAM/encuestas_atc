@@ -3,7 +3,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { useAuth } from "./auth-context";
+import { useAuth } from "./use-auth";
 
 const schema = z.object({
   email: z.string().email("Correo invalido"),
@@ -25,29 +25,33 @@ export function LoginPage() {
   } = useForm<LoginForm>({
     resolver: zodResolver(schema),
     defaultValues: {
-      email: "admin@atc.example.com",
-      password: "Admin123!",
+      email: "",
+      password: "",
     },
   });
 
   const onSubmit = handleSubmit(async (values) => {
     try {
       await login(values.email, values.password);
-      const nextPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? "/";
+      const nextPath =
+        (location.state as { from?: { pathname?: string } } | null)?.from
+          ?.pathname ?? "/";
       navigate(nextPath, { replace: true });
     } catch (error) {
-      setError("root", { message: error instanceof Error ? error.message : "No fue posible iniciar sesion" });
+      setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "No fue posible iniciar sesion",
+      });
     }
   });
 
   return (
     <div className="login-screen">
       <section className="login-hero">
-        <p className="eyebrow">ATC Ops</p>
-        <h1>Encuestas, productividad y lectura de servicio en un solo tablero.</h1>
-        <p>
-          La primera version concentra plantillas, links unicos al cliente y medicion continua de CSAT y NPS por agente.
-        </p>
+        <p className="eyebrow">Panel de encuestas</p>
+        <h1>Crea encuestas, compártelas por enlace y revisa los resultados.</h1>
       </section>
 
       <section className="panel auth-panel">
@@ -55,20 +59,38 @@ export function LoginPage() {
         <form onSubmit={onSubmit} className="stack">
           <label>
             Correo
-            <input {...register("email")} type="email" placeholder="admin@atc.example.com" />
-            {errors.email ? <span className="field-error">{errors.email.message}</span> : null}
+            <input
+              {...register("email")}
+              type="email"
+              placeholder="admin@surveybuilder.example.com"
+            />
+            {errors.email ? (
+              <span className="field-error">{errors.email.message}</span>
+            ) : null}
           </label>
 
           <label>
-            Password
-            <input {...register("password")} type="password" placeholder="Tu password" />
-            {errors.password ? <span className="field-error">{errors.password.message}</span> : null}
+            Contraseña
+            <input
+              {...register("password")}
+              type="password"
+              placeholder="Tu contrasena"
+            />
+            {errors.password ? (
+              <span className="field-error">{errors.password.message}</span>
+            ) : null}
           </label>
 
-          {errors.root ? <p className="field-error">{errors.root.message}</p> : null}
+          {errors.root ? (
+            <p className="field-error">{errors.root.message}</p>
+          ) : null}
 
-          <button type="submit" className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? "Entrando..." : "Entrar al panel"}
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Iniciando sesión..." : "Entrar"}
           </button>
         </form>
       </section>

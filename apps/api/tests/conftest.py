@@ -45,9 +45,7 @@ def db_session() -> Generator[Session, None, None]:
     session = TestingSessionLocal()
 
     admin_role = Role(code="admin", name="Administrador")
-    supervisor_role = Role(code="supervisor", name="Supervisor")
-    agent_role = Role(code="agent", name="Agente")
-    session.add_all([admin_role, supervisor_role, agent_role])
+    session.add(admin_role)
     session.flush()
 
     admin = User(
@@ -56,22 +54,7 @@ def db_session() -> Generator[Session, None, None]:
         password_hash=get_password_hash("Admin123!"),
         role_id=admin_role.id,
     )
-    supervisor = User(
-        full_name="Supervisor Test",
-        email="supervisor@test.example.com",
-        password_hash=get_password_hash("Supervisor123!"),
-        role_id=supervisor_role.id,
-    )
-    session.add(supervisor)
-    session.flush()
-    agent = User(
-        full_name="Agente Test",
-        email="agente@test.example.com",
-        password_hash=get_password_hash("Agente123!"),
-        role_id=agent_role.id,
-        supervisor_id=supervisor.id,
-    )
-    session.add_all([admin, agent])
+    session.add(admin)
     session.commit()
 
     try:

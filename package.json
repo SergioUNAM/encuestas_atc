@@ -9,5 +9,8 @@
     "dev:web": "npm run dev --workspace web",
     "build:web": "npm run build --workspace web",
     "preview:web": "npm run preview --workspace web"
+  },
+  "devDependencies": {
+    "playwright": "^1.59.1"
   }
 }

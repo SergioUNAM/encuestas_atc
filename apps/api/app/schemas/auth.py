@@ -20,7 +20,6 @@ class CurrentUser(BaseModel):
     full_name: str
     email: EmailStr
     role: str
-    supervisor_id: str | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

@@ -1,22 +1,28 @@
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "ATC Encuestas API"
+    app_name: str = "Survey Builder API"
     app_env: str = "development"
     database_url: str = "postgresql+psycopg://atc_user:atc_password@localhost:5432/atc_encuestas"
     jwt_secret_key: str = "change-me"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 720
-    frontend_url: str = "http://localhost:5173"
-    admin_email: str = "admin@atc.example.com"
+    frontend_url: str = "http://localhost:5140"
+    admin_email: str = "admin@surveybuilder.example.com"
     admin_password: str = "Admin123!"
-    default_supervisor_email: str = "supervisor@atc.example.com"
-    default_supervisor_password: str = "Supervisor123!"
-    default_agent_email: str = "agente@atc.example.com"
-    default_agent_password: str = "Agente123!"
+
+    def cors_allowed_origins(self) -> list[str]:
+        origins = {self.frontend_url.rstrip("/")}
+        parsed = urlsplit(self.frontend_url)
+        if parsed.scheme and parsed.port and parsed.hostname in {"localhost", "127.0.0.1"}:
+            alternate_host = "127.0.0.1" if parsed.hostname == "localhost" else "localhost"
+            origins.add(f"{parsed.scheme}://{alternate_host}:{parsed.port}")
+        return sorted(origins)
 
     model_config = SettingsConfigDict(
         env_file=".env",

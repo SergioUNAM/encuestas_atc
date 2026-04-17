@@ -22,18 +22,7 @@ def get_current_user(
     except jwt.InvalidTokenError as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token invalido") from exc
 
-    user = db.scalar(
-        select(User).options(joinedload(User.role), joinedload(User.supervisor)).where(User.id == payload.get("sub"))
-    )
+    user = db.scalar(select(User).options(joinedload(User.role)).where(User.id == payload.get("sub")))
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Usuario no autorizado")
     return user
-
-
-def require_roles(*allowed: str):
-    def dependency(current_user: User = Depends(get_current_user)) -> User:
-        if current_user.role.code not in allowed:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sin permisos")
-        return current_user
-
-    return dependency
